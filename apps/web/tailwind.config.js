@@ -1,11 +1,12 @@
-const { createGlobPatternsForDependencies } = require('@nx/next/tailwind');
+const { join } = require('path');
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
     './{src,pages,components,app}/**/*.{ts,tsx,js,jsx,html}',
     '!./{src,pages,components,app}/**/*.{stories,spec}.{ts,tsx,js,jsx,html}',
-    ...createGlobPatternsForDependencies(__dirname),
+    // The shared UI library's components, which the app renders.
+    join(__dirname, '../../ui/src/**/!(*.stories|*.spec).{ts,tsx,html}'),
   ],
   theme: {
     extend: {

@@ -31,7 +31,7 @@ test.describe('Home Page', () => {
     const titleCount = await titles.count();
     expect(imageCount).toBeGreaterThan(0);
     expect(titleCount).toBeGreaterThan(0);
-    expect(imageCount).toEqual(titleCount);
+    await expect(images).toHaveCount(titleCount);
   });
 
   test('Genre filters toggle and update results', async ({ page }) => {
@@ -54,8 +54,7 @@ test.describe('Home Page', () => {
     // Clear using "All" and verify URL/query cleared and count restored
     await page.getByRole('button', { name: 'Show all genres' }).click();
     await expect(page).not.toHaveURL(/[?&]genres=/);
-    const clearedCount = await titles.count();
-    expect(clearedCount).toEqual(initialCount);
+    await expect(titles).toHaveCount(initialCount);
   });
 
   test('can select multiple genres and they appear as repeated params', async ({ page }) => {

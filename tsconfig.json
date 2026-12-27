@@ -17,7 +17,8 @@
     "compilerOptions": {
       "module": "commonjs",
       "moduleResolution": "node10",
-      "customConditions": null
+      "customConditions": null,
+      "ignoreDeprecations": "6.0"
     }
   }
 }

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Input } from './Input';
-import { expect, within, userEvent } from '@storybook/test';
+import { expect, within, userEvent } from 'storybook/test';
 import { Search } from 'lucide-react';
-import { action } from '@storybook/addon-actions';
+import { action } from 'storybook/actions';
 
 const meta = {
   component: Input,
