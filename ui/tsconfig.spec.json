@@ -8,9 +8,10 @@
       "vite/client",
       "node",
       "vitest",
-      "@testing-library/jest-dom"
+      "@testing-library/jest-dom/vitest"
     ],
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "rootDir": "."
   },
   "include": [
     "vite.config.ts",

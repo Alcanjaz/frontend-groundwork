@@ -2,7 +2,7 @@ import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
 
-export default [
+const config = [
   ...nextCoreWebVitals,
   ...baseConfig,
   ...nx.configs['flat/react-typescript'],
@@ -10,3 +10,5 @@ export default [
     ignores: ['.next/**/*'],
   },
 ];
+
+export default config;
