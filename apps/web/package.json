@@ -3,8 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "dependencies": {
-    "next": "~15.5.31",
-    "react": "19.0.9",
-    "react-dom": "19.0.9"
+    "next": "~16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
