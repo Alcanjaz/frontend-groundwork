@@ -21,10 +21,14 @@ export const SearchBands: React.FC<SearchBandsProps> = ({
 
   const [value, setValue] = React.useState<string>(search ?? '');
 
-  // Keep local state in sync when prop changes (URL updated elsewhere)
-  React.useEffect(() => {
+  // Keep local state in sync when prop changes (URL updated elsewhere).
+  // Adjusting state during render avoids an extra render pass from an effect:
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [prevSearch, setPrevSearch] = React.useState<string>(search);
+  if (search !== prevSearch) {
+    setPrevSearch(search);
     setValue(search ?? '');
-  }, [search]);
+  }
 
   const [debounced, setDebounced] = React.useState<string>(value);
   React.useEffect(() => {

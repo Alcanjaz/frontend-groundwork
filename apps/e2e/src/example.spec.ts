@@ -3,6 +3,11 @@ import { test, expect } from '@playwright/test';
 test.describe('Home Page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    // The page streams its loading skeleton first. Wait for the band cards
+    // before any test counts them.
+    await expect(
+      page.locator('main').getByRole('heading', { level: 3 }).first()
+    ).toBeVisible();
   });
 
   test('shows accessible page heading', async ({ page }) => {
@@ -74,9 +79,13 @@ test.describe('Home Page', () => {
 
   test('Search shows no-results state for unknown term', async ({ page }) => {
     const input = page.getByRole('textbox', { name: 'Search bands' });
-    await input.fill('qzxqzxqzxqzx');
-
-    await expect(page).toHaveURL(/search=qzxqzxqzxqzx/);
+    // Typing before React has hydrated the input is lost, so retry until the
+    // debounced search reaches the URL.
+    await expect(async () => {
+      await input.fill('');
+      await input.fill('qzxqzxqzxqzx');
+      await expect(page).toHaveURL(/search=qzxqzxqzxqzx/, { timeout: 1000 });
+    }).toPass();
     await expect(page.getByRole('heading', { level: 3, name: 'No results' })).toBeVisible();
     await expect(page.getByText(/No albums match the search “qzxqzxqzxqzx”/)).toBeVisible();
 
