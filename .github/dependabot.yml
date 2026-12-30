@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Each group is released together or has to stay on matching versions.
+      tanstack:
+        patterns: ["@tanstack/*"]
+      cloudflare:
+        patterns: ["cf", "@cloudflare/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+      tests:
+        patterns: ["vitest", "@vitest/*", "vitest-browser-react", "playwright", "@playwright/test"]
+      type-and-lint-tools:
+        patterns: ["tsrs", "oxlint", "oxlint-tsgolint", "oxfmt"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
