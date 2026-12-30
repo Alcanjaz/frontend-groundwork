@@ -27,6 +27,12 @@ function toGroup(name: string, examples: Examples): ExampleGroup {
   };
 }
 
+// The dev server and the browser list a module's exports in different orders. Without one fixed
+// order, React would find a different page in the browser than the server sent.
+function sortByName(examples: Examples): Examples {
+  return Object.fromEntries(Object.entries(examples).toSorted(([a], [b]) => (a < b ? -1 : 1)));
+}
+
 // Listed here because their order matters. Add a new part of the theme to the list.
 export const theme = toGroup("theme", { Colours, ColouredText, Lines, Charts, Type, Corners });
 
@@ -34,8 +40,8 @@ export const theme = toGroup("theme", { Colours, ColouredText, Lines, Charts, Ty
 export const components = Object.entries(
   import.meta.glob<Examples>("./components/*.examples.tsx", { eager: true }),
 ).map(([path, examples]) =>
-  toGroup(path.replace("./components/", "").replace(".examples.tsx", ""), examples),
+  toGroup(path.replace("./components/", "").replace(".examples.tsx", ""), sortByName(examples)),
 );
 
 /** The components used together. */
-export const screen = toGroup("together", screenExamples);
+export const screen = toGroup("together", sortByName(screenExamples));
