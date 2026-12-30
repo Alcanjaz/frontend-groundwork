@@ -9,7 +9,7 @@
     "dev": "pnpm --filter web dev",
     "build": "turbo run build",
     "check": "turbo run format:check lint typecheck test build",
-    "fix": "oxlint --type-aware --fix && oxfmt",
+    "fix": "oxlint --type-aware --fix; code=$?; oxfmt && exit $code",
     "format:check": "oxfmt --check",
     "lint": "oxlint --type-aware --deny-warnings",
     "typecheck": "turbo run typecheck",

@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/turbo/schema.json",
   "ui": "stream",
-  "globalDependencies": [".node-version"],
+  "globalDependencies": [".node-version", "tsconfig.base.json"],
   "globalPassThroughEnv": ["CF_SEND_TELEMETRY", "CI", "PLAYWRIGHT_BROWSERS_PATH"],
   "tasks": {
     "//#format:check": {},
