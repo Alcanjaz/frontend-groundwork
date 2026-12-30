@@ -27,8 +27,11 @@ apps/web/                the site
   e2e/                   browser tests of the built site
   cloudflare.config.ts   the Worker: name, settings, bindings
 packages/ui/             components and theme, used as @workspace/ui
-  src/components/        one file per component, with its test beside it
-  src/styles/globals.css the theme: colours, type, corners
+  src/components/        one file per component, with its examples and tests beside it
+  src/examples.ts        collects the examples, for the page and the tests
+  src/theme.examples.tsx the theme's colours, type and corners
+  src/screen.examples.tsx a small screen that uses the components together
+  src/styles/globals.css the theme: colours, type, corners, spacing
 ```
 
 ## Rules
@@ -42,6 +45,9 @@ packages/ui/             components and theme, used as @workspace/ui
 ## How to
 
 - **Add a page:** create `apps/web/src/routes/<address>.tsx` that exports `Route = createFileRoute("/<address>")({ component })`. Then run `pnpm build` to update the route tree.
-- **Add a component from shadcn:** `pnpm --filter @workspace/ui exec shadcn add <name>`, then `pnpm fix`, then write its test. Import it as `@workspace/ui/components/<name>`.
+- **Add a component from shadcn:** `pnpm --filter @workspace/ui exec shadcn add <name>`, then `pnpm fix`, then write its examples. Import it as `@workspace/ui/components/<name>`.
+- **Write a component's examples:** create `<name>.examples.tsx` beside it and export one function per example, showing its variants and states with realistic content. They appear on `/design-system` by themselves, and `pnpm check` renders each one in light and dark and looks for accessibility problems with axe. A component without examples fails. If it has behaviour of its own, write `<name>.test.tsx` too.
+- **Change the look:** edit `globals.css`. A new colour also goes in `theme.examples.tsx`, so that its contrast is checked.
+- **Remove the design system page:** delete `apps/web/src/routes/design-system.tsx` and `apps/web/e2e/design-system.spec.ts`, then run `pnpm build`. The examples keep working as tests.
 - **Add a Cloudflare binding:** add it to `env` in `cloudflare.config.ts` and read it with `import { env } from "cloudflare:workers"`. `pnpm check` updates its types.
 - **Use Cloudflare's CLI:** `pnpm --filter web exec cf`. It replaces Wrangler here; don't add a Wrangler file.

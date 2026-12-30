@@ -1,0 +1,78 @@
+import { readdirSync } from "node:fs";
+
+import { expect, type Page, test } from "@playwright/test";
+
+const componentFiles = readdirSync(
+  new URL("../../../packages/ui/src/components", import.meta.url),
+).filter((file) => file.endsWith(".examples.tsx"));
+
+/** Opens an address and returns the code of every script the page asked for. */
+async function loadScripts(page: Page, address: string) {
+  const scripts: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "script") scripts.push(response.text());
+  });
+  await page.goto(address, { waitUntil: "networkidle" });
+  return (await Promise.all(scripts)).join("\n");
+}
+
+test("the page shows the theme, every component and a screen", async ({ page }) => {
+  await page.goto("/design-system");
+  for (const name of ["Theme", "Components", "Together"]) {
+    await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
+  }
+
+  const names = componentFiles.map((file) =>
+    file.replace(".examples.tsx", "").replaceAll("-", " "),
+  );
+  const components = page
+    .getByRole("main")
+    .locator("section", { has: page.getByRole("heading", { level: 2, name: "Components" }) });
+  const headings = await components.getByRole("heading", { level: 3 }).allTextContents();
+  expect(headings.map((heading) => heading.toLowerCase())).toEqual(names);
+});
+
+test("search engines are told to skip the page", async ({ request }) => {
+  const html = await (await request.get("/design-system")).text();
+  expect(html).toMatch(/<meta name="robots" content="noindex"/);
+  expect(await (await request.get("/")).text()).not.toContain("noindex");
+});
+
+test("the page's code loads only when it is opened", async ({ page, context }) => {
+  // Text from an example, so it is only in the design system's code.
+  const text = "Cordless drill with two batteries";
+  const home = await loadScripts(page, "/");
+  expect(home).not.toBe("");
+  expect(home).not.toContain(text);
+  expect(await loadScripts(await context.newPage(), "/design-system")).toContain(text);
+});
+
+test("the switch changes the mode, and leaving the page resets it", async ({ page }) => {
+  await page.goto("/design-system", { waitUntil: "networkidle" });
+  const html = page.locator("html");
+  const light = await page
+    .locator("body")
+    .evaluate((body) => getComputedStyle(body).backgroundColor);
+
+  const dark = page.getByRole("button", { name: "Dark", exact: true });
+  await dark.click();
+  await expect(html).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("body")).not.toHaveCSS("background-color", light);
+
+  await dark.click();
+  await expect(dark).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(html).toHaveCSS("color-scheme", "light");
+});
+
+test("the page fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/design-system");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
