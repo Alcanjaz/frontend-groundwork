@@ -1,6 +1,7 @@
 /*
- * The look: colours, fonts and grain. Everything that makes this theme is in this file, so replacing it
- * replaces the look. globals.css turns these variables into Tailwind's names, such as bg-primary.
+ * The look: colours, fonts, grain, shine and shadows. Everything that makes this theme is in this file,
+ * so replacing it replaces the look. globals.css turns these variables into Tailwind's names, such as
+ * bg-primary.
  */
 @import "@fontsource-variable/figtree";
 @import "@fontsource/chonburi";
@@ -35,19 +36,29 @@
   --muted-foreground: oklch(0.46 0.1 8);
   --destructive: oklch(0.47 0.115 50);
   --border: oklch(0.86 0.05 355);
+  /* Cards have no outline: a shadow lifts them in light, and their lighter colour does in dark. */
+  --card-shadow: 0 1px 2px oklch(0.27 0.095 8 / 8%), 0 14px 32px -14px oklch(0.27 0.095 8 / 28%);
+  /* The main button's shine, like satin lipstick: a lit top edge and a deeper bottom one. */
+  --primary-sheen:
+    inset 0 2px 4px -1px oklch(0.98 0.01 355 / 45%),
+    inset 0 -10px 12px -10px oklch(0.27 0.095 8 / 45%);
 }
 
 .dark {
   color-scheme: dark;
   --background: oklch(0.2 0.07 5);
   --foreground: oklch(0.95 0.022 350);
-  --card: oklch(0.25 0.085 5);
+  --card: oklch(0.29 0.095 5);
   --primary: oklch(0.74 0.165 358);
   --primary-foreground: oklch(0.2 0.07 5);
-  --secondary: oklch(0.31 0.1 5);
+  --secondary: oklch(0.36 0.11 5);
   --muted-foreground: oklch(0.79 0.07 355);
   --destructive: oklch(0.82 0.12 65);
-  --border: oklch(0.38 0.1 5);
+  --border: oklch(0.43 0.11 5);
+  --card-shadow: 0 0 transparent;
+  --primary-sheen:
+    inset 0 2px 4px -1px oklch(0.98 0.01 355 / 70%),
+    inset 0 -10px 12px -10px oklch(0.5 0.19 10 / 55%);
 }
 
 /* The colours that are the same as another one, in both modes. */

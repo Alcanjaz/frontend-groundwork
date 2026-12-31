@@ -44,7 +44,7 @@ export function SearchField({
       placeholder="Search bands"
       value={text}
       onChange={(event) => setText(event.target.value)}
-      className="h-9 sm:w-64"
+      className="sm:w-72"
     />
   );
 }

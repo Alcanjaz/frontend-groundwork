@@ -57,7 +57,7 @@ packages/ui/             components and theme, used as @workspace/ui
   src/examples.ts        collects the examples, for the page and the tests
   src/theme.examples.tsx the theme's colours, type and corners
   src/screen.examples.tsx a small screen that uses the components together
-  src/styles/theme.css   the look: colours, fonts and grain
+  src/styles/theme.css   the look: colours, fonts, grain, shine and shadows
   src/styles/globals.css the rest of the CSS: Tailwind, the names of the colours, corners, spacing
 tools/setup/             the setup command, which runs once
 template.json            the template, and what was chosen at setup
@@ -85,8 +85,9 @@ template.json            the template, and what was chosen at setup
 
 - **Add a page:** create `apps/web/src/routes/<address>.tsx` that exports `Route = createFileRoute("/<address>")({ component })`. Then run `pnpm build` to update the route tree.
 - **Add a component from shadcn:** `pnpm --filter @workspace/ui exec shadcn add <name>`, then `pnpm fix`, then write its examples. Import it as `@workspace/ui/components/<name>`.
+- **Match the shapes:** anything you press or type in is a pill (`rounded-full`), 44px high by default, and at least that on a touch screen (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`). Text in a field is 16px on a touch screen, or iOS zooms in. Cards have no outline: their colour and `shadow-card` set them apart. A component fresh from shadcn has none of this, so change it after adding it.
 - **Write a component's examples:** create `<name>.examples.tsx` beside it and export one function per example, showing its variants and states with realistic content. They appear on `/design-system` by themselves, and `pnpm check` renders each one in light and dark and looks for accessibility problems with axe. A component without examples fails. axe sees them at rest, so if its colours change under the pointer, add it to `src/states.test.tsx` too. If it has behaviour of its own, write `<name>.test.tsx` too.
-- **Change the look:** edit `packages/ui/src/styles/theme.css`. It holds all of it: the colours in light and dark, the fonts, and the grain on the page's background (`--grain`, from 0 to 100, where 0 turns it off). A new colour also gets its name in `globals.css`, and goes in `theme.examples.tsx`, so that its contrast is checked.
+- **Change the look:** edit `packages/ui/src/styles/theme.css`. It holds all of it: the colours in light and dark, the fonts, the main button's shine, the cards' shadow, and the grain on the page's background (`--grain`, from 0 to 100, where 0 turns it off). A new colour also gets its name in `globals.css`, and goes in `theme.examples.tsx`, so that its contrast is checked.
 - **Make light the default:** change `"dark"` to `"light"` at the end of the line in `apps/web/src/default-mode.ts`. The tests in `e2e/` that expect dark change with it. The site opens in this mode whatever the visitor's system prefers.
 - **Write a title:** use `h1`, `h2` or `h3` with a size of `text-lg` or more, and no weight. They get the title font by themselves; `font-heading` gives it to anything else. The font has one weight, so never add `font-bold` or `font-semibold`.
 - **Remove the example:** delete `apps/web/src/features/bands/` and `apps/web/e2e/bands.spec.ts`, and put your own page in `apps/web/src/routes/index.tsx`. Nothing else uses it.

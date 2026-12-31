@@ -9,8 +9,8 @@ export function BandBrowserLoading() {
     <Page>
       <output className="sr-only">Loading albums</output>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Skeleton className="h-9 sm:w-64" />
-        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-11 rounded-full sm:w-72" />
+        <Skeleton className="h-11 w-72 rounded-full" />
       </div>
       <div className={grid}>
         {Array.from({ length: 6 }, (_, index) => (

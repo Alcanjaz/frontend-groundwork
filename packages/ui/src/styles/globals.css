@@ -51,6 +51,8 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: var(--body-font);
+  --shadow-card: var(--card-shadow, 0 0 #0000);
+  --inset-shadow-sheen: var(--primary-sheen, 0 0 #0000);
 }
 
 :root {
@@ -62,6 +64,7 @@
   font-family: var(--heading-font);
   font-weight: var(--heading-weight);
   letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
 }
 
 @layer base {
@@ -70,6 +73,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
   }
   h1,
   h2,

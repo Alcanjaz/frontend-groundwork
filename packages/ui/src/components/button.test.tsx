@@ -11,7 +11,7 @@ test("a button responds to a click and uses the theme", async () => {
 
   await button.click();
   expect(onClick).toHaveBeenCalledOnce();
-  await expect.element(button).toHaveStyle({ height: "32px" });
+  await expect.element(button).toHaveStyle({ height: "44px" });
 });
 
 test("a disabled button can't be used", async () => {

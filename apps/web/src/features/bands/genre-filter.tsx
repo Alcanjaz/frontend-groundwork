@@ -16,7 +16,6 @@ export function GenreFilter({
     <ToggleGroup
       multiple
       variant="outline"
-      size="lg"
       aria-label="Genres"
       className="flex-wrap"
       value={chosen.length > 0 ? chosen : [all]}

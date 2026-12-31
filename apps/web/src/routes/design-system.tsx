@@ -29,7 +29,10 @@ function DesignSystem() {
     <>
       <header className="sticky top-0 z-20 border-b bg-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link to="/" className="text-sm font-medium underline-offset-4 hover:underline">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 min-w-11 items-center text-sm font-semibold underline-offset-4 hover:underline"
+          >
             Home
           </Link>
           <ToggleGroup
