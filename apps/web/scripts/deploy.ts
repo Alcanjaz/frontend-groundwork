@@ -15,6 +15,9 @@ const template = { worker: "frontend-groundwork", repository: "Alcanjaz/frontend
 /** Longer than the previous version was seen answering after a deploy, which was about a minute. */
 const previousVersionSeconds = 90;
 
+/** A new custom domain takes a few seconds to appear in DNS. */
+const newDomainSeconds = 30;
+
 class DeployError extends Error {}
 
 function currentRepository() {
@@ -93,6 +96,9 @@ async function deployProduction(worker: string) {
   const [address] = await versionAddresses(worker, version);
   if (address) {
     await requestPage(address);
+    // Asking for a new domain too early makes DNS servers remember for up to 30 minutes that it
+    // doesn't exist, and then trying again doesn't help.
+    if (!host.endsWith(".workers.dev")) await sleep(newDomainSeconds * 1000);
   } else {
     // Cloudflare turns these addresses off by default for a Worker with a custom domain.
     console.log(
