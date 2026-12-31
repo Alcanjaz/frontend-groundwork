@@ -106,6 +106,7 @@ async function deployProduction(worker: string) {
 }
 
 async function deployPreview(name: string) {
+  console.log("TOKEN TEST", await versionAddresses("frontend-groundwork", "3dc49697-bca8-46f0-84b9-b098fba0bce0"));
   const { stdout } = await cf(["previews", "deploy", "--preview-name", name]);
   const result: { preview_urls?: string[]; deployment_urls?: string[] } = JSON.parse(stdout);
   const url = result.preview_urls?.[0];
