@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "ui": "stream",
+  "globalDependencies": [".node-version", "tsconfig.base.json"],
+  "globalPassThroughEnv": ["CF_SEND_TELEMETRY", "CI", "PLAYWRIGHT_BROWSERS_PATH"],
+  "tasks": {
+    "//#format:check": {},
+    "//#lint": {
+      "dependsOn": ["web#types"]
+    },
+    "types": {
+      "inputs": ["cloudflare.config.ts", "package.json"],
+      "outputs": [".cloudflare/types/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["types", "^typecheck"]
+    },
+    "test": {
+      "dependsOn": ["^test"]
+    },
+    "build": {
+      "dependsOn": ["types", "^build"],
+      "outputs": [".cloudflare/output/**"]
+    },
+    "test:e2e": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "passThroughEnv": ["PORT"]
+    }
+  }
+}
