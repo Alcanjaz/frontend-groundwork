@@ -38,7 +38,7 @@ packages/ui/             components and theme, used as @workspace/ui
 
 ## Deploys
 
-- **A PR** gets a preview at a public address of its own, in one comment that is updated on each push. Closing the PR deletes the preview. This is `.github/workflows/preview.yml`, and it doesn't block merging.
+- **A PR** gets a preview at a public address of its own, in one comment that is updated on each push. Closing the PR deletes the preview. If the PR has a merge conflict when it closes, the next deploy to production deletes it. This is `.github/workflows/preview.yml`, and it doesn't block merging.
 - **A merge to `main` deploys to production**, once `check` and `e2e` pass on that commit. This is the `deploy` job in `ci.yml`.
 - Both request the page afterwards and fail if it doesn't answer.
 - Both need the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without them, and on PRs from forks and Dependabot, the deploy jobs are skipped and the checks still run.
