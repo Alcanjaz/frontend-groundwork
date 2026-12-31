@@ -19,6 +19,15 @@ for (const address of ["/", "/design-system", "/nothing-here"]) {
     expect(controls.filter(({ size }) => size < 44)).toEqual([]);
   });
 
+  test(`on a touch screen, tapping twice quickly on ${address} doesn't zoom`, async ({ page }) => {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const actions = await page
+      .locator("a, button, input")
+      .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).touchAction));
+    expect(actions.filter((action) => action !== "manipulation")).toEqual([]);
+  });
+
   test(`on a touch screen, no field on ${address} makes iOS zoom in`, async ({ page }) => {
     await page.goto(address);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

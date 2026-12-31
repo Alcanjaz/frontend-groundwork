@@ -2,7 +2,7 @@ import axe from "axe-core";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import { Badge } from "./components/badge";
 import { Button } from "./components/button";
@@ -81,6 +81,20 @@ describe.each(["light", "dark"])("in %s mode", (mode) => {
     const primary = background(screen.getByText("Save").element());
     expect(background(screen.getByText("On").element())).toBe(primary);
     expect(background(screen.getByText("Off").element())).not.toBe(primary);
+  });
+
+  test("a focused link has an outline in the full ring colour", async () => {
+    document.documentElement.classList.toggle("dark", mode === "dark");
+    const screen = await render(
+      <>
+        <a href="#top">Home</a>
+        <div className="border-ring">Ring</div>
+      </>,
+    );
+    await userEvent.tab();
+    const { outlineStyle, outlineColor } = getComputedStyle(screen.getByText("Home").element());
+    expect(outlineStyle).not.toBe("none");
+    expect(outlineColor).toBe(getComputedStyle(screen.getByText("Ring").element()).borderTopColor);
   });
 });
 
