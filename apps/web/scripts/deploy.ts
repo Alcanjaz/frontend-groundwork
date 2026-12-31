@@ -12,6 +12,9 @@ import config from "../cloudflare.config.ts";
 
 const template = { worker: "frontend-groundwork", repository: "Alcanjaz/frontend-groundwork" };
 
+/** Longer than the previous version was seen answering after a deploy, which was about a minute. */
+const previousVersionSeconds = 90;
+
 class DeployError extends Error {}
 
 function currentRepository() {
@@ -68,14 +71,36 @@ async function requestPage(url: string) {
   throw new DeployError(`Deployed, but ${url} doesn't answer: ${problem}`);
 }
 
-async function deployProduction() {
-  const { stderr } = await cf(["deploy"]);
+/** The addresses that only ever answer with this version. */
+async function versionAddresses(worker: string, version: string) {
+  const { stdout } = await cf(["workers", "versions", "get", version, "--worker", worker]);
+  const { urls = [] }: { urls?: string[] } = JSON.parse(stdout);
+  return urls;
+}
+
+async function deployProduction(worker: string) {
+  const deploy = await cf(["deploy"]);
+  const output = stripVTControlCharacters(deploy.stderr);
   // cf has no JSON result for this command. It lists the addresses below "Deployed <name> triggers",
   // and leaves out https:// for custom domains.
-  const host = /Deployed .+ triggers.*\n\W*(?:https:\/\/)?([\w-]+(?:\.[\w-]+)+)/.exec(
-    stripVTControlCharacters(stderr),
-  )?.[1];
+  const host = /Deployed .+ triggers.*\n\W*(?:https:\/\/)?([\w-]+(?:\.[\w-]+)+)/.exec(output)?.[1];
   if (!host) throw new DeployError("Deployed, but cf printed no address to check.");
+  const version = /Current Version ID:\s*([\da-f-]{36})/.exec(output)?.[1];
+  if (!version) throw new DeployError("Deployed, but cf printed no version ID to check.");
+
+  // For up to about a minute, the site can still answer with the previous version. The new version's
+  // own address can't.
+  const [address] = await versionAddresses(worker, version);
+  if (address) {
+    await requestPage(address);
+  } else {
+    // Cloudflare turns these addresses off by default for a Worker with a custom domain.
+    console.log(
+      `The new version has no address of its own. Waiting ${previousVersionSeconds} seconds, ` +
+        "until the site has stopped answering with the previous version.",
+    );
+    await sleep(previousVersionSeconds * 1000);
+  }
   await requestPage(`https://${host}`);
   return `https://${host}`;
 }
@@ -105,7 +130,7 @@ async function main([command, name]: string[]) {
   }
 
   let url: string;
-  if (command === "production") url = await deployProduction();
+  if (command === "production") url = await deployProduction(worker.name);
   else if (command === "preview" && name) url = await deployPreview(name);
   else
     throw new DeployError("Usage: deploy.ts production | preview <name> | delete-preview <name>");
