@@ -83,6 +83,22 @@ describe.each(["light", "dark"])("in %s mode", (mode) => {
     expect(background(screen.getByText("Off").element())).not.toBe(primary);
   });
 
+  test("a focused outline button has a border in the ring colour", async () => {
+    document.documentElement.classList.toggle("dark", mode === "dark");
+    const screen = await render(
+      <>
+        <Button variant="outline">Save</Button>
+        <div className="border-ring">Ring</div>
+      </>,
+    );
+    await userEvent.tab();
+    const button = screen.getByText("Save").element();
+    await settle(button);
+    expect(getComputedStyle(button).borderTopColor).toBe(
+      getComputedStyle(screen.getByText("Ring").element()).borderTopColor,
+    );
+  });
+
   test("a focused link has an outline in the full ring colour", async () => {
     document.documentElement.classList.toggle("dark", mode === "dark");
     const screen = await render(
