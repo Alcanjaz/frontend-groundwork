@@ -4,6 +4,10 @@
  */
 export type Picture = (x: number, y: number) => number;
 
+/** Dimmed, no dot is brighter than this, however strong the grain, so that text on it stays readable. */
+const dimmedBrightness = 0.42;
+const dimmedGrain = 0.6;
+
 /** How long to paint before the browser gets a turn, in milliseconds. */
 const slice = 8;
 
@@ -19,7 +23,10 @@ const painted = new Map<string, { version: string; image: ImageData }>();
  * Keeps a canvas painted at the size it is shown, with the theme's chart colours and grain.
  * A picture is painted once: showing it again under the same name, after filtering, is immediate.
  */
-export function keepPainted(canvas: HTMLCanvasElement, name: string, picture: Picture) {
+export function keepPainted(
+  canvas: HTMLCanvasElement,
+  { name, picture, dimmed }: { name: string; picture: Picture; dimmed: boolean },
+) {
   // It also reports the first size, before the browser draws the page.
   const observer = new ResizeObserver(() => {
     const scale = Math.min(Math.max(devicePixelRatio, 1), 2);
@@ -35,7 +42,10 @@ export function keepPainted(canvas: HTMLCanvasElement, name: string, picture: Pi
       return;
     }
     if (waiting.size === 0) setTimeout(work);
-    waiting.set(canvas, paint(canvas, { name, version, width, height, scale, look, picture }));
+    waiting.set(
+      canvas,
+      paint(canvas, { name, version, width, height, scale, look, picture, dimmed }),
+    );
   });
   observer.observe(canvas);
   return () => {
@@ -69,9 +79,12 @@ function* paint(
     scale: number;
     look: Look;
     picture: Picture;
+    dimmed: boolean;
   },
 ) {
-  const { name, version, width, height, scale, look, picture } = job;
+  const { name, version, width, height, scale, look, picture, dimmed } = job;
+  const brightest = dimmed ? dimmedBrightness : 1;
+  const grain = look.grain * 0.0042 * (dimmed ? dimmedGrain : 1);
   const palette = mixPalette(look.colors);
   const image = new ImageData(width, height);
   const pixels = new Uint32Array(image.data.buffer);
@@ -86,13 +99,14 @@ function* paint(
         // The sum of two random numbers, so that strong specks are rarer than faint ones.
         const first = advance(noise);
         noise = advance(first);
-        specks[index] = ((first + noise) / 2 ** 32 - 1) * look.grain * 0.0042;
+        specks[index] = ((first + noise) / 2 ** 32 - 1) * grain;
       }
     }
     for (let column = 0; column < width; column++) {
-      const light = picture((column + 0.5) / width, (row + 0.5) / height);
+      const light = brightest * picture((column + 0.5) / width, (row + 0.5) / height);
       const speck = specks[Math.floor(column / scale)] ?? 0;
-      pixels[row * width + column] = palette[Math.round(clamp(light + speck) * (steps - 1))] ?? 0;
+      pixels[row * width + column] =
+        palette[Math.round(clamp(light + speck, brightest) * (steps - 1))] ?? 0;
     }
     yield;
   }
@@ -134,8 +148,8 @@ function mixPalette(colors: string[]) {
   return new Uint32Array(context.getImageData(0, 0, steps, 1).data.buffer);
 }
 
-export function clamp(value: number) {
-  return Math.min(Math.max(value, 0), 1);
+export function clamp(value: number, highest = 1) {
+  return Math.min(Math.max(value, 0), highest);
 }
 
 /** One step of a linear congruential generator, on 32 bits. */

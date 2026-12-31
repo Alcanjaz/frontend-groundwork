@@ -17,8 +17,8 @@ export const descriptionBox = "mt-3 min-h-15 text-sm";
 
 const folds = curtain([0.54, 0.57, 0, 0]);
 
-/** The curtain, less bright than on a cover, so that the title stays easy to read. */
-const backdrop = (x: number, y: number) => 0.37 * folds(x * 1.5, y * 0.8);
+/** The part of the curtain that is behind the title. */
+const backdrop = (x: number, y: number) => folds(x * 1.5, y * 0.8);
 
 export function Page({ children }: { children: ReactNode }) {
   return (
@@ -27,6 +27,7 @@ export function Page({ children }: { children: ReactNode }) {
         <Artwork
           name="header"
           picture={backdrop}
+          dimmed
           className="absolute inset-0 -z-10 from-chart-2 to-chart-1"
         />
         <div className="mx-auto max-w-7xl px-4 pt-24 pb-6 sm:px-6 sm:pt-36 sm:pb-8 lg:px-8">

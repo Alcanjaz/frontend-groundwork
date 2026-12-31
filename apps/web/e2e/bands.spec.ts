@@ -149,6 +149,8 @@ test("the covers and the curtain use the theme's chart colours and grain", async
 
 test("the title is easy to read on every part of the curtain", async ({ page }) => {
   await open(page);
+  // The strongest grain there is, because it makes the lightest specks.
+  await page.evaluate(() => document.documentElement.style.setProperty("--grain", "100"));
   for (const width of [320, 390, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     // The canvas gets its new size once it is painted again.
