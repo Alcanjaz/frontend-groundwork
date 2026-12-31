@@ -53,8 +53,10 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  /* Cards have no outline: a shadow lifts them in light, and their lighter colour does in dark. */
-  --card-shadow: 0 1px 2px oklch(0.145 0 0 / 8%), 0 14px 32px -14px oklch(0.145 0 0 / 28%);
+  /* A thin line and a shadow set white cards apart from the white page. In dark, their colour does. */
+  --card-shadow:
+    0 0 0 1px oklch(0.145 0 0 / 10%), 0 1px 2px oklch(0.145 0 0 / 8%),
+    0 14px 32px -14px oklch(0.145 0 0 / 28%);
 }
 
 .dark {
