@@ -81,15 +81,16 @@ template.json            the template, and what was chosen at setup
 
 ### The first deploy
 
-A new project needs this once, and until then nothing deploys. Steps 1 and 3 need a person, because they happen in Cloudflare's dashboard.
+A new project needs this once, and until then nothing deploys. Steps 1, 3 and 4 need a person, who signs in to Cloudflare and handles the token.
 
-1. **Sign in to Cloudflare:** `pnpm --filter web exec cf auth login`. It opens a browser.
+1. **Sign in to Cloudflare:** `pnpm --filter web exec cf auth login`. It opens a browser. Where there is none, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment instead, with a token that has the role `Admin` for all Workers: `Editor` can't create one.
 2. **Deploy from this machine:** `pnpm run deploy`. It creates the Worker and prints the site's address. This comes before the token, because Cloudflare can only limit a token to a Worker that exists.
 3. **Create a token:** in Cloudflare's dashboard, open [Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens) and create a token with the role `Editor`, for this Worker only. That is enough for production and for previews. Cloudflare explains the [roles](https://developers.cloudflare.com/workers/authorization/workers/).
-4. **Give both secrets to GitHub:** `gh secret set CLOUDFLARE_API_TOKEN` and `gh secret set CLOUDFLARE_ACCOUNT_ID`. Each asks for its value. The account's ID is in the output of `pnpm --filter web exec cf auth whoami`. On GitHub's site they are under Settings, Secrets and variables, Actions.
-5. **Protect `main`:** in the repository's settings, require a PR and the jobs `check` and `e2e`. GitHub needs a paid plan for this in a private repository.
+4. **Give both secrets to GitHub:** `gh secret set CLOUDFLARE_API_TOKEN` and `gh secret set CLOUDFLARE_ACCOUNT_ID`. Each asks for its value in a terminal. Without one, give it a file, as in `gh secret set CLOUDFLARE_API_TOKEN < token.txt`, because with no input it saves an empty secret and reports no error. The account's ID is in the output of `pnpm --filter web exec cf auth whoami`. On GitHub's site they are under Settings, Secrets and variables, Actions.
 
 From then on, PRs get previews and merges to `main` deploy.
+
+Nothing stops a merge when a check fails until the owner protects `main` in the repository's settings: require a PR, and the jobs `check` and `e2e`. In a private repository, GitHub needs a paid plan for this.
 
 ## Rules
 
