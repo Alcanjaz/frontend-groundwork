@@ -1,0 +1,76 @@
+[
+  {
+    "id": "001",
+    "name": "The Velvet Echo",
+    "album": "Whispers in the Wind",
+    "genre": "rock",
+    "description": "The Velvet Echo is a genre-defying band known for their haunting melodies and experimental soundscapes."
+  },
+  {
+    "id": "002",
+    "name": "Silver Strings",
+    "album": "Resonance",
+    "genre": "country"
+  },
+  {
+    "id": "003",
+    "name": "Electric Tide",
+    "album": "Waves of Voltage",
+    "genre": "rock"
+  },
+  {
+    "id": "004",
+    "name": "Crimson Groove",
+    "album": "Scarlet Rhythms",
+    "genre": "pop"
+  },
+  {
+    "id": "005",
+    "name": "Neon Reverie",
+    "album": "Echoes of Tomorrow",
+    "genre": "pop",
+    "description": "Neon Reverie blends futuristic synth with retro vibes to create unforgettable anthems."
+  },
+  {
+    "id": "006",
+    "name": "Echo Drift",
+    "album": "Drifting Soundscapes",
+    "genre": "rock"
+  },
+  {
+    "id": "007",
+    "name": "Starlight Rebels",
+    "album": "Cosmic Revolt",
+    "genre": "pop"
+  },
+  {
+    "id": "008",
+    "name": "Aurora Vibe",
+    "album": "Northern Lights",
+    "genre": "country"
+  },
+  {
+    "id": "009",
+    "name": "Midnight Sonar",
+    "album": "After Dark",
+    "genre": "rock"
+  },
+  {
+    "id": "010",
+    "name": "Blazing Nova",
+    "album": "Solar Flare",
+    "genre": "pop"
+  },
+  {
+    "id": "011",
+    "name": "Harmonic Pulse",
+    "album": "Rhythmic Harmony",
+    "genre": "country"
+  },
+  {
+    "id": "012",
+    "name": "Fusion Zenith",
+    "album": "Zenith Rhapsody",
+    "genre": "rock"
+  }
+]
