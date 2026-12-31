@@ -1,20 +1,11 @@
-import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card";
 import { useRef } from "react";
 
 import type { Band } from "./bands";
 import { Cover } from "./cover";
 import { filterBands, type Filters, listGenres } from "./filters";
 import { GenreFilter } from "./genre-filter";
-import { grid, Page } from "./layout";
+import { bar, descriptionBox, grid, Page } from "./layout";
 import { SearchField } from "./search-field";
 
 /** The page. The route owns the filters, because they live in the URL. */
@@ -39,7 +30,7 @@ export function BandBrowser({
 
   return (
     <Page>
-      <search className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <search className={bar}>
         <SearchField search={search} onSearch={(next) => onFilter({ search: next })} />
         <GenreFilter
           genres={listGenres(bands)}
@@ -79,20 +70,14 @@ export function BandBrowser({
 
 function Album({ band }: { band: Band }) {
   return (
-    <Card className="h-full pt-0">
-      <Cover seed={band.album} className="aspect-3/2 w-full" />
-      <CardHeader>
-        <CardTitle>
-          <h2>{band.name}</h2>
-        </CardTitle>
-        <CardDescription>{band.album}</CardDescription>
-        <CardAction>
-          <Badge variant="secondary" className="capitalize">
-            {band.genre}
-          </Badge>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="text-pretty">{band.description}</CardContent>
-    </Card>
+    <>
+      <Cover band={band} />
+      <h2 className="mt-4 text-[1.3125rem] leading-6.5 break-words">{band.name}</h2>
+      <div className="mt-1 flex justify-between gap-4 text-sm text-muted-foreground">
+        <p>{band.album}</p>
+        <p className="capitalize">{band.genre}</p>
+      </div>
+      {band.description && <p className={`${descriptionBox} text-pretty`}>{band.description}</p>}
+    </>
   );
 }
