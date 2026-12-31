@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { AboutTheTemplate } from "@/template";
+
 import { Artwork } from "./artwork";
 import { pleats } from "./pictures";
 
@@ -27,6 +29,7 @@ export function Page({ children }: { children: ReactNode }) {
           <p className="mt-4 text-pretty text-chart-5/85">
             Invented bands, and the records they never made.
           </p>
+          <AboutTheTemplate />
         </div>
       </header>
       <div className={`${column} space-y-10 pt-8 pb-24`}>{children}</div>

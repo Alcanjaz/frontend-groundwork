@@ -301,6 +301,9 @@ test("filters in a link are applied on the server, and nonsense is ignored", asy
 
 test("the filters work with the keyboard alone", async ({ page }) => {
   await open(page);
+  // The search field comes right after the header, with or without links in it.
+  const links = page.locator("header a");
+  if ((await links.count()) > 0) await links.last().focus();
   await page.keyboard.press("Tab");
   await expect(searchField(page)).toBeFocused();
   await page.keyboard.type("echo");

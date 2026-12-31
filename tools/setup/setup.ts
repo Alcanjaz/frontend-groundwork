@@ -29,6 +29,10 @@ class Changes {
 
   delete(path: string) {
     if (!existsSync(new URL(path, root))) throw new SetupError(`${path} is missing.`);
+    // A change to a file in a folder that goes isn't needed any more.
+    for (const changed of this.files.keys()) {
+      if (path.endsWith("/") && changed.startsWith(path)) this.files.delete(changed);
+    }
     this.files.set(path, null);
   }
 
@@ -292,6 +296,19 @@ function planChanges({ name, holder, keep }: Answers, template: Template) {
   const page = "apps/web/src/routes/__root.tsx";
   changes.replace(page, `{ title: "${template.title}" }`, `{ title: "${title}" }`);
   changes.replace(page, '      { name: "description", ', "", "\n");
+
+  // What the template's own site says about the template.
+  changes.delete("apps/web/src/template.tsx");
+  changes.replace("AGENTS.md", "  src/template.tsx ", "", "\n");
+  changes.delete("apps/web/e2e/template.spec.ts");
+  changes.delete("apps/web/public/share.png");
+  changes.delete(".github/home-page.jpg");
+  changes.replace(page, 'import { linkPreview } from "@/template";\n', "");
+  changes.replace(page, "      ...linkPreview,\n", "");
+  const header = "apps/web/src/features/bands/layout.tsx";
+  changes.replace(header, 'import { AboutTheTemplate } from "@/template";\n\n', "");
+  changes.replace(header, "          <AboutTheTemplate />\n", "");
+
   const year = new Date().getFullYear();
   changes.replace("LICENSE", "Copyright (c) ", `Copyright (c) ${year} ${holder.trim()}\n`, "\n");
 

@@ -179,6 +179,9 @@ for (const { name, title, holder, example, theme } of [
     assert.equal(read("CLAUDE.md"), "@AGENTS.md\n");
     assert.deepEqual(JSON.parse(read("template.json")).setup, { name, example, theme });
 
+    for (const file of ["apps/web/public/share.png", ".github/home-page.jpg"]) {
+      assert.equal(existsSync(join(path, file)), false, `${file} shows the template`);
+    }
     assert.equal(existsSync(join(path, "apps/web/src/features/bands")), example);
     assert.equal(existsSync(join(path, "apps/web/e2e/bands.spec.ts")), example);
     for (const file of ["README.md", "AGENTS.md", "apps/web/src/routes/index.tsx"]) {

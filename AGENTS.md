@@ -41,6 +41,8 @@ It gives the project its name, page title, README and licence holder, and remove
 | `--yes`         | Asks nothing. Without a terminal it never asks                                |
 | `--dry-run`     | Lists the files it would change, and changes none                             |
 
+Leave out the example or the look with these options, not by hand: the steps under "How to" are for a project that is set up.
+
 A change to a file that the setup edits is done when `pnpm test:setup` passes too, so commit and run it. CI runs it on every change: that's what the `setup` job is for.
 
 ## Layout
@@ -50,6 +52,7 @@ apps/web/                the site
   src/routes/            pages; the file name is the address
   src/features/bands/    the example: a page with filters in the URL and data from the server
   src/default-mode.ts    dark or light: the mode the site opens in
+  src/template.tsx       what only the template's own site shows, which the setup deletes
   e2e/                   browser tests of the built site
   cloudflare.config.ts   the Worker: name, settings, bindings
   scripts/deploy.ts      deploys to production and to previews
