@@ -179,6 +179,8 @@ test("the title is easy to read on every part of the curtain", async ({ page }) 
 test("search looks at names, albums and genres, after a pause in typing", async ({ page }) => {
   await page.clock.install();
   await open(page);
+  // From here on time passes only when the test says so. Otherwise a slow machine adds its own.
+  await page.clock.pauseAt(Date.now() + 60_000);
 
   await searchField(page).pressSequentially("ECHO");
   await page.clock.runFor(250);
