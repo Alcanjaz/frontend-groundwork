@@ -16,16 +16,18 @@ export function Default() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Step ladder, 3 m</CardTitle>
-        <CardDescription>Lent by Tomasz, 4 minutes away</CardDescription>
+        <CardTitle>Paper Lanterns</CardTitle>
+        <CardDescription>Friday 14 March, The Alder Room</CardDescription>
         <CardAction>
-          <Badge variant="secondary">Available</Badge>
+          <Badge variant="secondary">On sale</Badge>
         </CardAction>
       </CardHeader>
-      <CardContent>Folds flat and fits in a small car. The top step is for tools only.</CardContent>
+      <CardContent>
+        The whole of “Low Tide, Slow Boat”, played in order, with a string quartet.
+      </CardContent>
       <CardFooter className="gap-2">
-        <Button>Reserve</Button>
-        <Button variant="ghost">Ask Tomasz</Button>
+        <Button>Get tickets</Button>
+        <Button variant="ghost">Listen first</Button>
       </CardFooter>
     </Card>
   );
@@ -35,15 +37,15 @@ export function Small() {
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle>Collect on Saturday</CardTitle>
-        <CardDescription>Between 10:00 and 12:00</CardDescription>
+        <CardTitle>Doors open at 19:30</CardTitle>
+        <CardDescription>The support act starts at 20:00</CardDescription>
         <CardAction>
           <Button size="icon-sm" variant="ghost" aria-label="Dismiss">
             <X />
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent>Ring the bell at 14 Elm Street.</CardContent>
+      <CardContent>Show the ticket on your phone at the door.</CardContent>
     </Card>
   );
 }
@@ -52,16 +54,16 @@ export function LongText() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Professional wet tile cutter with a 600 mm rail and folding stand</CardTitle>
+        <CardTitle>Live at the Old Observatory, the complete recordings, on five records</CardTitle>
         <CardDescription>
-          Lent by Maximiliana Featherstonehaugh-Okonkwo, 25 minutes away by bicycle
+          Maximiliana Featherstonehaugh-Okonkwo and the Northern Radio Orchestra
         </CardDescription>
         <CardAction>
-          <Badge variant="destructive">Overdue</Badge>
+          <Badge variant="destructive">Sold out</Badge>
         </CardAction>
       </CardHeader>
       <CardFooter>
-        <Button variant="destructive">Report it lost</Button>
+        <Button variant="outline">Tell me when it is back</Button>
       </CardFooter>
     </Card>
   );

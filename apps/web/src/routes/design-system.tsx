@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-group";
-import { components, screen, theme, type ExampleGroup } from "@workspace/ui/examples";
+import { components, type ExampleGroup, Ramp, scenes, theme } from "@workspace/ui/examples";
 import { type ReactNode, useLayoutEffect, useState } from "react";
 
 import { defaultMode } from "@/default-mode";
@@ -13,6 +13,8 @@ export const Route = createFileRoute("/design-system")({
   }),
   component: DesignSystem,
 });
+
+const column = "mx-auto max-w-7xl px-5 sm:px-8";
 
 function DesignSystem() {
   const [mode, setMode] = useState<string>(defaultMode);
@@ -27,8 +29,8 @@ function DesignSystem() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b bg-background">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-20 bg-background">
+        <div className={`${column} flex items-center justify-between gap-4 py-3`}>
           <Link
             to="/"
             className="inline-flex min-h-11 min-w-11 items-center text-sm font-semibold underline-offset-4 hover:underline"
@@ -48,24 +50,40 @@ function DesignSystem() {
           </ToggleGroup>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl space-y-16 px-4 py-10 sm:px-6">
-        <h1 className="text-3xl">Design system</h1>
-        <Section title={theme.title}>
-          <Examples group={theme} />
-        </Section>
-        <Section title="Components">
-          {components.map((group) => (
-            <section key={group.title} className="space-y-4">
-              <h3 className="text-lg">{group.title}</h3>
-              <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
-                <Examples group={group} />
-              </div>
-            </section>
-          ))}
-        </Section>
-        <Section title={screen.title}>
-          <Examples group={screen} />
-        </Section>
+      <main>
+        <div className={`${column} pt-28 pb-10 sm:pt-44 sm:pb-14`}>
+          {/* On a phone it takes two lines, so that it can be large there too. */}
+          <h1 className="text-[21vw] leading-[0.9] sm:text-[min(11.2vw,9.5rem)] sm:leading-none">
+            Design system
+          </h1>
+        </div>
+        <Ramp />
+        <div className={`${column} space-y-32 pt-24 pb-32 sm:space-y-48 sm:pt-40`}>
+          <Section title={scenes.title}>
+            <div className="space-y-24 sm:space-y-40">
+              {scenes.examples.map(({ label, Example }) => (
+                <Example key={label} />
+              ))}
+            </div>
+          </Section>
+          <Section title={theme.title}>
+            <div className="space-y-20 sm:space-y-28">
+              <Examples group={theme} />
+            </div>
+          </Section>
+          <Section title="Components">
+            <div className="space-y-20 sm:space-y-28">
+              {components.map((group) => (
+                <section key={group.title} className="grid gap-x-6 gap-y-8 lg:grid-cols-4">
+                  <h3 className="text-2xl">{group.title}</h3>
+                  <div className="grid gap-x-16 gap-y-12 md:grid-cols-2 lg:col-span-3">
+                    <Examples group={group} />
+                  </div>
+                </section>
+              ))}
+            </div>
+          </Section>
+        </div>
       </main>
     </>
   );
@@ -73,8 +91,8 @@ function DesignSystem() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-10 border-t pt-8">
-      <h2 className="text-2xl">{title}</h2>
+    <section>
+      <h2 className="mb-12 text-[clamp(2.25rem,7vw,5.75rem)] leading-none sm:mb-20">{title}</h2>
       {children}
     </section>
   );
@@ -82,7 +100,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Examples({ group }: { group: ExampleGroup }) {
   return group.examples.map(({ label, Example }) => (
-    <figure key={label} className="min-w-0 space-y-3">
+    <figure key={label} className="min-w-0 space-y-4">
       <figcaption className="text-sm text-muted-foreground">{label}</figcaption>
       <Example />
     </figure>

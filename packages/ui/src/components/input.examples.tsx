@@ -3,12 +3,12 @@ import { useId } from "react";
 import { Button } from "./button";
 import { Input } from "./input";
 
-export function WithLabel() {
+export function Default() {
   const id = useId();
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="block text-sm font-medium">
-        Full name
+        Name on the ticket
       </label>
       <Input id={id} autoComplete="name" placeholder="Maximiliana Featherstonehaugh-Okonkwo" />
     </div>
@@ -41,7 +41,7 @@ export function Disabled() {
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="block text-sm font-medium">
-        Member number
+        Booking number
       </label>
       <Input id={id} disabled defaultValue="2048" />
     </div>
@@ -53,7 +53,7 @@ export function File() {
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="block text-sm font-medium">
-        Photo of the tool
+        Photo of the cover
       </label>
       <Input id={id} type="file" />
     </div>
@@ -63,7 +63,7 @@ export function File() {
 export function WithButton() {
   return (
     <div className="flex gap-2">
-      <Input type="search" aria-label="Search tools" placeholder="Drill, ladder, tile cutter" />
+      <Input type="search" aria-label="Search records" placeholder="Artist, record or label" />
       <Button type="submit">Search</Button>
     </div>
   );

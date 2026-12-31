@@ -18,9 +18,9 @@ async function loadScripts(page: Page, address: string) {
   return (await Promise.all(scripts)).join("\n");
 }
 
-test("the page shows the theme, every component and a screen", async ({ page }) => {
+test("the page shows scenes, the theme and every component", async ({ page }) => {
   await page.goto("/design-system");
-  for (const name of ["Theme", "Components", "Together"]) {
+  for (const name of ["Scenes", "Theme", "Components"]) {
     await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
   }
 
@@ -34,6 +34,29 @@ test("the page shows the theme, every component and a screen", async ({ page }) 
   expect(headings.map((heading) => heading.toLowerCase())).toEqual(names);
 });
 
+test("the page opens with the title and the chart colours, across the full width", async ({
+  page,
+}) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/design-system");
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+    const ramp = page.getByRole("list").filter({ hasText: "chart-1" });
+    await expect(ramp).toBeInViewport();
+    expect(await ramp.boundingBox()).toMatchObject({ x: 0, width });
+  }
+});
+
+test("the browser finds the page as the server sent it", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.goto("/design-system", { waitUntil: "networkidle" });
+  expect(errors).toEqual([]);
+});
+
 test("search engines are told to skip the page", async ({ request }) => {
   const html = await (await request.get("/design-system")).text();
   expect(html).toMatch(/<meta name="robots" content="noindex"/);
@@ -42,7 +65,7 @@ test("search engines are told to skip the page", async ({ request }) => {
 
 test("the page's code loads only when it is opened", async ({ page, context }) => {
   // Text from an example, so it is only in the design system's code.
-  const text = "Cordless drill with two batteries";
+  const text = "Side Street Saints";
   const home = await loadScripts(page, "/");
   expect(home).not.toBe("");
   expect(home).not.toContain(text);
