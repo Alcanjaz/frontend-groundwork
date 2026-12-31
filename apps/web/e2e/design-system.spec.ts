@@ -50,21 +50,29 @@ test("the page's code loads only when it is opened", async ({ page, context }) =
 test("the switch changes the mode, and leaving the page resets it", async ({ page }) => {
   await page.goto("/design-system", { waitUntil: "networkidle" });
   const html = page.locator("html");
-  const light = await page
-    .locator("body")
-    .evaluate((body) => getComputedStyle(body).backgroundColor);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const background = () =>
+    page.locator("body").evaluate((body) => getComputedStyle(body).backgroundColor);
+  await expect(button("Dark")).toHaveAttribute("aria-pressed", "true");
+  const dark = await background();
 
-  const dark = page.getByRole("button", { name: "Dark", exact: true });
-  await dark.click();
-  await expect(html).toHaveCSS("color-scheme", "dark");
-  await expect(page.locator("body")).not.toHaveCSS("background-color", light);
+  await button("Light").click();
+  await expect(html).toHaveCSS("color-scheme", "light");
+  expect(await background()).not.toBe(dark);
 
-  await dark.click();
-  await expect(dark).toHaveAttribute("aria-pressed", "true");
+  // Pressing the chosen mode again keeps it.
+  await button("Light").click();
+  await expect(button("Light")).toHaveAttribute("aria-pressed", "true");
+  await expect(html).toHaveCSS("color-scheme", "light");
 
   await page.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL("/");
-  await expect(html).toHaveCSS("color-scheme", "light");
+  await expect(html).toHaveCSS("color-scheme", "dark");
+  expect(await background()).toBe(dark);
+
+  await page.goBack();
+  await expect(button("Dark")).toHaveAttribute("aria-pressed", "true");
+  await expect(html).toHaveCSS("color-scheme", "dark");
 });
 
 test("the page fits a phone", async ({ page }) => {

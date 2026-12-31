@@ -1,4 +1,4 @@
-// Every colour in globals.css, with the text that is used on it.
+// Every colour in theme.css, with the text that is used on it.
 const surfaces = [
   { name: "background", className: "bg-background text-foreground" },
   { name: "card", className: "bg-card text-card-foreground" },
@@ -87,7 +87,7 @@ export function Charts() {
     <ul className="grid grid-cols-5 gap-2">
       {charts.map(({ name, className }) => (
         <li key={name} className="text-sm">
-          <div className={`mb-2 h-10 rounded-lg ${className}`} />
+          <div className={`mb-2 h-10 rounded-lg border ${className}`} />
           {name}
         </li>
       ))}
@@ -98,10 +98,10 @@ export function Charts() {
 export function Type() {
   return (
     <div className="space-y-4">
-      <p className="font-heading text-2xl font-semibold tracking-tight text-balance">
+      <p className="font-heading text-2xl text-balance">
         Borrow a tool from someone on your street
       </p>
-      <p className="font-heading text-lg font-medium">Collect it from Elm Street on Saturday</p>
+      <p className="font-heading text-lg">Collect it from Elm Street on Saturday</p>
       <p className="max-w-prose text-base text-pretty">
         Members lend each other tools they rarely use. Pick a day, collect the tool from its owner,
         and bring it back clean. Most loans last a week, and you can extend one if nobody else is

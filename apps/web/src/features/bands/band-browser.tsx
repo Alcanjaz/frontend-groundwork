@@ -61,7 +61,7 @@ export function BandBrowser({
           </ul>
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
-            <h2 className="font-medium">No results</h2>
+            <h2 className="text-lg">No results</h2>
             <p className="max-w-sm text-sm text-pretty break-words text-muted-foreground">
               {search === ""
                 ? "No albums match the chosen genres."

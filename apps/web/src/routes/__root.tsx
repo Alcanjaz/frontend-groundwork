@@ -2,6 +2,8 @@ import { createRootRoute, HeadContent, Link, Scripts } from "@tanstack/react-rou
 import { buttonVariants } from "@workspace/ui/components/button";
 import type { ReactNode } from "react";
 
+import { defaultMode } from "@/default-mode";
+
 import styles from "@workspace/ui/globals.css?url";
 
 export const Route = createRootRoute({
@@ -9,7 +11,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "color-scheme", content: "light" },
+      { name: "color-scheme", content: defaultMode },
       { title: "Frontend groundwork" },
       { name: "description", content: "A frontend template, ready to deploy." },
     ],
@@ -24,7 +26,7 @@ export const Route = createRootRoute({
 
 function Document({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={defaultMode === "dark" ? "dark" : undefined}>
       <head>
         <HeadContent />
       </head>
@@ -39,7 +41,7 @@ function Document({ children }: { children: ReactNode }) {
 function NotFound() {
   return (
     <main className="mx-auto flex min-h-svh max-w-xl flex-col items-start justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Page not found</h1>
+      <h1 className="text-2xl">Page not found</h1>
       <p className="text-muted-foreground">There is nothing at this address.</p>
       <Link to="/" className={buttonVariants({ variant: "outline" })}>
         Go to the home page
