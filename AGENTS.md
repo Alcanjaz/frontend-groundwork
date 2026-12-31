@@ -18,7 +18,7 @@ Run them from the root. None of them asks questions, and all of them exit with a
 | `pnpm test:setup`      | Tries the setup in copies of the last commit. Takes a few minutes                        |
 | `pnpm run deploy`      | Builds, deploys to production and requests the page. Needs a Cloudflare login            |
 
-A change is done when `pnpm check` and `pnpm test:e2e` pass. CI runs the same two.
+A change is done when `pnpm check` and `pnpm test:e2e` pass. CI runs them too.
 
 `pnpm check` skips what hasn't changed since it last passed, so running it often is cheap.
 
@@ -40,7 +40,7 @@ It gives the project its name, page title, README and licence holder, and remove
 | `--yes`         | Asks nothing. Without a terminal it never asks                                |
 | `--dry-run`     | Lists the files it would change, and changes none                             |
 
-After changing a file that the setup edits, commit and run `pnpm test:setup`. CI runs it too: that's what the `setup` job is for.
+A change to a file that the setup edits is done when `pnpm test:setup` passes too, so commit and run it. CI runs it on every change: that's what the `setup` job is for.
 
 ## Layout
 
@@ -64,7 +64,7 @@ template.json            the template, and what was chosen at setup
 ## Deploys
 
 - **A PR** gets a preview at a public address of its own, in one comment that is updated on each push. Closing the PR deletes the preview. If the PR has a merge conflict when it closes, the next deploy to production deletes it. This is `.github/workflows/preview.yml`, and it doesn't block merging.
-- **A merge to `main` deploys to production**, once `check` and `e2e` pass on that commit. This is the `deploy` job in `ci.yml`.
+- **A merge to `main` deploys to production**, once CI's other jobs pass on that commit. This is the `deploy` job in `ci.yml`.
 - Both request the page afterwards and fail if it doesn't answer.
 - Both need the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without them, and on PRs from forks and Dependabot, the deploy jobs are skipped and the checks still run.
 - A copy of the template can't deploy, from GitHub or from a local machine, while its Worker is still named `frontend-groundwork`: it would replace the template's own site.
