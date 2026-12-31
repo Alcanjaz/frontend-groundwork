@@ -301,8 +301,11 @@ test("filters in a link are applied on the server, and nonsense is ignored", asy
 
 test("the filters work with the keyboard alone", async ({ page }) => {
   await open(page);
-  await page.keyboard.press("Tab");
-  await expect(searchField(page)).toBeFocused();
+  // The header may have links, which come first.
+  await expect(async () => {
+    await page.keyboard.press("Tab");
+    await expect(searchField(page)).toBeFocused({ timeout: 200 });
+  }).toPass();
   await page.keyboard.type("echo");
   await expect(bandNames(page)).toHaveCount(3);
 
