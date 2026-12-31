@@ -11,7 +11,7 @@ export function Variants() {
       </Toggle>
       <Toggle variant="outline">
         <Bell data-icon="inline-start" />
-        Tell me when it is back
+        Tell me about new dates
       </Toggle>
     </div>
   );
@@ -38,7 +38,7 @@ export function Disabled() {
     <div className="flex flex-wrap items-center gap-2">
       <Toggle disabled>Favourite</Toggle>
       <Toggle disabled defaultPressed variant="outline">
-        Tell me when it is back
+        Tell me about new dates
       </Toggle>
     </div>
   );

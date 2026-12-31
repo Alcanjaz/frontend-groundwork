@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 
 import * as screenExamples from "./screen.examples";
-import { Charts, ColouredText, Colours, Corners, Lines, Type } from "./theme.examples";
+import { Colours, Corners, Ramp, Type } from "./theme.examples";
 
 type Examples = Record<string, ComponentType>;
 
@@ -27,21 +27,30 @@ function toGroup(name: string, examples: Examples): ExampleGroup {
   };
 }
 
-// The dev server and the browser list a module's exports in different orders. Without one fixed
-// order, React would find a different page in the browser than the server sent.
-function sortByName(examples: Examples): Examples {
-  return Object.fromEntries(Object.entries(examples).toSorted(([a], [b]) => (a < b ? -1 : 1)));
+// What a component looks like comes before its other examples, and its disabled state after them.
+const order = ["Default", "Variants", "", "Disabled"];
+
+const placeOf = (name: string) => order.indexOf(order.includes(name) ? name : "");
+
+// The rest is in order of name. The dev server and the browser list a module's exports in different
+// orders, so without a fixed one, React would find a different page in the browser than the server sent.
+function sortExamples(examples: Examples): Examples {
+  return Object.fromEntries(
+    Object.entries(examples).toSorted(([a], [b]) => placeOf(a) - placeOf(b) || (a < b ? -1 : 1)),
+  );
 }
 
+export { Ramp };
+
 // Listed here because their order matters. Add a new part of the theme to the list.
-export const theme = toGroup("theme", { Colours, ColouredText, Lines, Charts, Type, Corners });
+export const theme = toGroup("theme", { Colours, Type, Corners });
 
 /** Every component's examples. A new examples file appears here by itself. */
 export const components = Object.entries(
   import.meta.glob<Examples>("./components/*.examples.tsx", { eager: true }),
 ).map(([path, examples]) =>
-  toGroup(path.replace("./components/", "").replace(".examples.tsx", ""), sortByName(examples)),
+  toGroup(path.replace("./components/", "").replace(".examples.tsx", ""), sortExamples(examples)),
 );
 
-/** The components used together. */
-export const screen = toGroup("together", sortByName(screenExamples));
+/** The components used together, in scenes. */
+export const scenes = toGroup("scenes", sortExamples(screenExamples));

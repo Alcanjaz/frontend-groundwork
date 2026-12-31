@@ -2,10 +2,10 @@ import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 
 export function ChooseOne() {
   return (
-    <ToggleGroup defaultValue={["week"]} aria-label="Length of the loan">
-      <ToggleGroupItem value="day">Day</ToggleGroupItem>
-      <ToggleGroupItem value="week">Week</ToggleGroupItem>
-      <ToggleGroupItem value="month">Month</ToggleGroupItem>
+    <ToggleGroup defaultValue={["lp"]} aria-label="Format">
+      <ToggleGroupItem value="single">Single</ToggleGroupItem>
+      <ToggleGroupItem value="lp">LP</ToggleGroupItem>
+      <ToggleGroupItem value="box">Box set</ToggleGroupItem>
     </ToggleGroup>
   );
 }
@@ -15,23 +15,23 @@ export function ChooseSeveral() {
     <ToggleGroup
       multiple
       variant="outline"
-      defaultValue={["garden", "wood"]}
-      aria-label="Kinds of tools"
+      defaultValue={["soul", "jazz"]}
+      aria-label="Genres"
       className="flex-wrap"
     >
-      <ToggleGroupItem value="garden">Garden</ToggleGroupItem>
-      <ToggleGroupItem value="wood">Woodwork</ToggleGroupItem>
-      <ToggleGroupItem value="paint">Painting and decorating</ToggleGroupItem>
-      <ToggleGroupItem value="bike">Bicycle repair</ToggleGroupItem>
+      <ToggleGroupItem value="soul">Soul</ToggleGroupItem>
+      <ToggleGroupItem value="jazz">Jazz</ToggleGroupItem>
+      <ToggleGroupItem value="film">Film and theatre music</ToggleGroupItem>
+      <ToggleGroupItem value="field">Field recordings</ToggleGroupItem>
     </ToggleGroup>
   );
 }
 
 export function Joined() {
   return (
-    <ToggleGroup variant="outline" spacing={0} defaultValue={["list"]} aria-label="View">
-      <ToggleGroupItem value="list">List</ToggleGroupItem>
-      <ToggleGroupItem value="map">Map</ToggleGroupItem>
+    <ToggleGroup variant="outline" spacing={0} defaultValue={["a"]} aria-label="Side">
+      <ToggleGroupItem value="a">Side A</ToggleGroupItem>
+      <ToggleGroupItem value="b">Side B</ToggleGroupItem>
     </ToggleGroup>
   );
 }
@@ -42,20 +42,20 @@ export function Vertical() {
       variant="outline"
       orientation="vertical"
       spacing={0}
-      defaultValue={["near"]}
-      aria-label="Sort by"
+      defaultValue={["soon"]}
+      aria-label="Sort shows by"
     >
+      <ToggleGroupItem value="soon">Soonest first</ToggleGroupItem>
       <ToggleGroupItem value="near">Nearest first</ToggleGroupItem>
-      <ToggleGroupItem value="new">Newest first</ToggleGroupItem>
     </ToggleGroup>
   );
 }
 
 export function Disabled() {
   return (
-    <ToggleGroup disabled defaultValue={["week"]} aria-label="Length of the loan">
-      <ToggleGroupItem value="day">Day</ToggleGroupItem>
-      <ToggleGroupItem value="week">Week</ToggleGroupItem>
+    <ToggleGroup disabled defaultValue={["lp"]} aria-label="Format">
+      <ToggleGroupItem value="single">Single</ToggleGroupItem>
+      <ToggleGroupItem value="lp">LP</ToggleGroupItem>
     </ToggleGroup>
   );
 }
