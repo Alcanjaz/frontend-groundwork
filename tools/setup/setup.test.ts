@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -14,6 +15,15 @@ const template: { name: string; title: string } = JSON.parse(
 );
 const folder = mkdtempSync(join(tmpdir(), "setup-"));
 after(() => rmSync(folder, { recursive: true, force: true }));
+
+// A free port for the projects' browser tests, so that they never meet a server that is already running.
+process.env.PORT = await new Promise<string>((resolve, reject) => {
+  const server = createServer().once("error", reject);
+  server.listen(0, () => {
+    const address = server.address();
+    server.close(() => resolve(String(typeof address === "object" ? address?.port : address)));
+  });
+});
 
 function run(cwd: string, command: string, ...args: string[]) {
   const result = spawnSync(command, args, {
@@ -190,6 +200,7 @@ for (const { name, title, holder, example, theme } of [
 
     succeed(path, "pnpm", "install", "--frozen-lockfile", "--prefer-offline");
     succeed(path, "pnpm", "check", "--continue");
-    assert.equal(status(path), "", "pnpm check changed a committed file");
+    succeed(path, "pnpm", "test:e2e");
+    assert.equal(status(path), "", "the checks changed a committed file");
   });
 }

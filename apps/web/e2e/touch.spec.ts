@@ -14,7 +14,8 @@ for (const address of ["/", "/design-system", "/nothing-here"]) {
         return { name, size: Math.min(width, height) };
       }),
     );
-    expect(controls).not.toEqual([]);
+    // The starter page of a project without the example has nothing to press.
+    if (address !== "/") expect(controls).not.toEqual([]);
     expect(controls.filter(({ size }) => size < 44)).toEqual([]);
   });
 
