@@ -20,6 +20,8 @@ Run them from the root. None of them asks questions, and all of them exit with a
 
 A change is done when `pnpm check` and `pnpm test:e2e` pass. CI runs them too.
 
+`pnpm install` may say that two TanStack packages are awaiting approval. That is about their skills, which are notes for coding agents, and everything here works without them.
+
 `pnpm check` skips what hasn't changed since it last passed, so running it often is cheap.
 
 ## Set up a project
@@ -77,6 +79,18 @@ template.json            the template, and what was chosen at setup
 - `pnpm run deploy` skips the checks and deploys what is in the working tree. Merging is the normal way. `pnpm deploy` is a different command, built into pnpm.
 - To undo a deploy, revert its PR and merge that.
 
+### The first deploy
+
+A new project needs this once, and until then nothing deploys. Steps 1 and 3 need a person, because they happen in Cloudflare's dashboard.
+
+1. **Sign in to Cloudflare:** `pnpm --filter web exec cf auth login`. It opens a browser.
+2. **Deploy from this machine:** `pnpm run deploy`. It creates the Worker and prints the site's address. This comes before the token, because Cloudflare can only limit a token to a Worker that exists.
+3. **Create a token:** in Cloudflare's dashboard, open [Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens) and create a token with the role `Editor`, for this Worker only. That is enough for production and for previews. Cloudflare explains the [roles](https://developers.cloudflare.com/workers/authorization/workers/).
+4. **Give both secrets to GitHub:** `gh secret set CLOUDFLARE_API_TOKEN` and `gh secret set CLOUDFLARE_ACCOUNT_ID`. Each asks for its value. The account's ID is in the output of `pnpm --filter web exec cf auth whoami`. On GitHub's site they are under Settings, Secrets and variables, Actions.
+5. **Protect `main`:** in the repository's settings, require a PR and the jobs `check` and `e2e`. GitHub needs a paid plan for this in a private repository.
+
+From then on, PRs get previews and merges to `main` deploy.
+
 ## Rules
 
 - `packages/` never imports from `apps/`. Lint checks this.
@@ -93,6 +107,7 @@ template.json            the template, and what was chosen at setup
 - **Write a component's examples:** create `<name>.examples.tsx` beside it and export one function per example, showing its variants and states with realistic content. `Default` or `Variants` is shown first, `Disabled` last, and the others in order of name. They appear on `/design-system` by themselves, and `pnpm check` renders each one in light and dark and looks for accessibility problems with axe. A component without examples fails. axe sees them at rest, so if its colours change under the pointer, add it to `src/states.test.tsx` too. If it has behaviour of its own, write `<name>.test.tsx` too.
 - **Change the look:** edit `packages/ui/src/styles/theme.css`. It holds all of it: the colours in light and dark, the fonts, the main button's shine, the cards' shadow, and the grain on the page's background (`--grain`, from 0 to 100, where 0 turns it off). A new colour also gets its name in `globals.css`, and goes in `theme.examples.tsx`, so that its contrast is checked.
 - **Make light the default:** change `"dark"` to `"light"` at the end of the line in `apps/web/src/default-mode.ts`. The tests in `e2e/` that expect dark change with it. The site opens in this mode whatever the visitor's system prefers.
+- **Describe the site:** search engines and chats show the `description` in `meta`, in `apps/web/src/routes/__root.tsx`. A new project has none yet: add `{ name: "description", content: "…" }` below the title.
 - **Write a title:** use `h1`, `h2` or `h3` with a size of `text-lg` or more, and no weight. They get the title font by themselves; `font-heading` gives it to anything else. The font has one weight, so never add `font-bold` or `font-semibold`.
 - **Remove the example:** delete `apps/web/src/features/bands/` and `apps/web/e2e/bands.spec.ts`, and put your own page in `apps/web/src/routes/index.tsx`. Nothing else uses it.
 - **Remove the design system page:** delete `apps/web/src/routes/design-system.tsx` and `apps/web/e2e/design-system.spec.ts`, then run `pnpm build`. The examples keep working as tests.

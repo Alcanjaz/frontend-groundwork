@@ -6,17 +6,30 @@ A template for new frontends: TanStack Start, Tailwind 4 and shadcn/ui on Cloudf
 
 ![The example page: a band browser with painted album covers, in burgundy and pink](.github/home-page.jpg)
 
-To start a project, make a copy, commit it and run `pnpm setup:project --name my-app`. [AGENTS.md](AGENTS.md#set-up-a-project) lists the options.
+## Start a project
 
-The home page is an example: a band browser with search and genre filters. [AGENTS.md](AGENTS.md#how-to) says how to remove it.
+You need Node 26 and pnpm. Press **Use this template** on GitHub and clone the new repository, or do both with GitHub's command:
+
+```sh
+gh repo create my-app --template Alcanjaz/frontend-groundwork --private --clone
+cd my-app
+pnpm install
+pnpm setup:project --name my-app
+```
+
+The setup asks what to keep: the example, and the look. [AGENTS.md](AGENTS.md#set-up-a-project) lists its options. Then commit and push.
+
+To put it online, follow [the first deploy](AGENTS.md#the-first-deploy). Until then, GitHub checks every change and deploys nothing.
+
+## What is in it
+
+The home page is an example: a band browser with search and genre filters. `--no-example` leaves it out of a new project.
 
 Every pull request gets a preview, and merging to `main` deploys to Cloudflare. [AGENTS.md](AGENTS.md#deploys) explains how.
 
 The page at `/design-system` shows the theme and every component, in light and dark.
 
-## Start
-
-You need Node 26 and pnpm.
+## Work on the template
 
 ```sh
 pnpm install

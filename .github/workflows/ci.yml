@@ -87,7 +87,11 @@ jobs:
       found: ${{ steps.secrets.outputs.found }}
     steps:
       - id: secrets
-        run: echo "found=$FOUND" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "found=$FOUND" >> "$GITHUB_OUTPUT"
+          if [ "$FOUND" != true ]; then
+            echo "::notice title=Nothing was deployed::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing. AGENTS.md, under The first deploy, says how to add them."
+          fi
         env:
           FOUND: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
 
