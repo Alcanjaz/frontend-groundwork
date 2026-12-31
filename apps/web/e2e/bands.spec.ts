@@ -154,6 +154,8 @@ test("filters in a link are applied on the server, and nonsense is ignored", asy
   await page.route("**/*.js", (route) => route.abort());
   await page.goto("/?genres=Rock&genres=pop&genres=rock&search=echo");
   await expect(bandNames(page)).toHaveText(["The Velvet Echo", "Neon Reverie", "Echo Drift"]);
+  await page.goto("/?genres=Country, pop&search=rhythm");
+  await expect(bandNames(page)).toHaveText(["Crimson Groove", "Harmonic Pulse"]);
   await page.goto('/?genres={"a":1}&search=[1,2]&page=9');
   await expect(bandNames(page)).toHaveCount(12);
   // The router reads this one as a number.

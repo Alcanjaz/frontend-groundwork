@@ -12,8 +12,9 @@ export type Filters = {
  */
 export function parseFilters(params: Record<string, unknown>): Filters {
   const search = toText(params.search);
-  const genres = [params.genres].flat().map((genre) => toText(genre).toLowerCase());
-  const chosen = [...new Set(genres)].filter((genre) => genre !== "");
+  // `?genres=rock,pop` works too.
+  const genres = [params.genres].flat().flatMap((genre) => toText(genre).split(","));
+  const chosen = unique(genres.map((genre) => genre.trim())).filter((genre) => genre !== "");
   // Unused ones are undefined, not missing: the router fills in what is missing from the raw URL.
   return {
     search: search === "" ? undefined : search,
@@ -32,11 +33,16 @@ export function filterBands(bands: Band[], { search = "", genres = [] }: Filters
   const text = search.toLowerCase();
   return bands.filter(
     (band) =>
-      (genres.length === 0 || genres.includes(band.genre)) &&
+      (genres.length === 0 || genres.includes(band.genre.toLowerCase())) &&
       [band.name, band.album, band.genre].some((field) => field.toLowerCase().includes(text)),
   );
 }
 
+/** Every genre once, in lower case, as in the URL. */
 export function listGenres(bands: Band[]) {
-  return [...new Set(bands.map((band) => band.genre))].toSorted((a, b) => a.localeCompare(b));
+  return unique(bands.map((band) => band.genre)).toSorted((a, b) => a.localeCompare(b));
+}
+
+function unique(genres: string[]) {
+  return [...new Set(genres.map((genre) => genre.toLowerCase()))];
 }
