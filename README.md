@@ -2,7 +2,9 @@
 
 A template for new frontends: TanStack Start, Tailwind 4 and shadcn/ui on Cloudflare Workers, in a pnpm workspace with Turborepo. Linted, formatted and type-checked with Oxc's tools.
 
-It is being built. Deploys, an example app and a setup command come next.
+It is being built. An example app and a setup command come next.
+
+Every pull request gets a preview, and merging to `main` deploys to Cloudflare. [AGENTS.md](AGENTS.md#deploys) explains how.
 
 The page at `/design-system` shows the theme and every component, in light and dark.
 

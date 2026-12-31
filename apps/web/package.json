@@ -8,6 +8,9 @@
     "types": "cf workers types",
     "build": "cf build",
     "preview": "vite preview",
+    "deploy": "node scripts/deploy.ts production",
+    "deploy:preview": "node scripts/deploy.ts preview",
+    "delete:preview": "node scripts/deploy.ts delete-preview",
     "typecheck": "tsrs",
     "test:e2e": "playwright test"
   },
