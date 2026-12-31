@@ -1,4 +1,4 @@
-# Frontend groundwork
+# Throwaway
 
 A template for new frontends: TanStack Start, Tailwind 4 and shadcn/ui on Cloudflare Workers, in a pnpm workspace with Turborepo. Linted, formatted and type-checked with Oxc's tools.
 
