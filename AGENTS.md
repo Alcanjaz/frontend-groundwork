@@ -14,11 +14,33 @@ Run them from the root. None of them asks questions, and all of them exit with a
 | `pnpm check`           | Format, lint, types, component tests and build. Run it before every commit               |
 | `pnpm fix`             | Fixes formatting and what lint can fix                                                   |
 | `PORT=N pnpm test:e2e` | Builds the site and tests it in Chromium. The port is 4173 if you leave it out           |
+| `pnpm setup:project`   | Turns a copy of the template into a project. Does ask, but only in a terminal            |
+| `pnpm test:setup`      | Tries the setup in copies of the last commit. Takes a few minutes                        |
 | `pnpm run deploy`      | Builds, deploys to production and requests the page. Needs a Cloudflare login            |
 
-A change is done when `pnpm check` and `pnpm test:e2e` pass. CI runs the same two.
+A change is done when `pnpm check` and `pnpm test:e2e` pass. CI runs them too.
 
 `pnpm check` skips what hasn't changed since it last passed, so running it often is cheap.
+
+## Set up a project
+
+In a copy of the template, with everything committed:
+
+```sh
+pnpm setup:project --name my-app
+```
+
+It gives the project its name, page title, README and licence holder, and removes what only the template needs. It runs once, and `git restore .` undoes it until you commit.
+
+| Option          | Does                                                                          |
+| --------------- | ----------------------------------------------------------------------------- |
+| `--name my-app` | The project, its Worker and so its address. Lowercase letters, digits, dashes |
+| `--holder "X"`  | Who holds the licence. Git's `user.name` if you leave it out                  |
+| `--no-example`  | Deletes the band browser and its tests, and leaves a starter page             |
+| `--yes`         | Asks nothing. Without a terminal it never asks                                |
+| `--dry-run`     | Lists the files it would change, and changes none                             |
+
+A change to a file that the setup edits is done when `pnpm test:setup` passes too, so commit and run it. CI runs it on every change: that's what the `setup` job is for.
 
 ## Layout
 
@@ -35,12 +57,14 @@ packages/ui/             components and theme, used as @workspace/ui
   src/theme.examples.tsx the theme's colours, type and corners
   src/screen.examples.tsx a small screen that uses the components together
   src/styles/globals.css the theme: colours, type, corners, spacing
+tools/setup/             the setup command, which runs once
+template.json            the template, and what was chosen at setup
 ```
 
 ## Deploys
 
 - **A PR** gets a preview at a public address of its own, in one comment that is updated on each push. Closing the PR deletes the preview. If the PR has a merge conflict when it closes, the next deploy to production deletes it. This is `.github/workflows/preview.yml`, and it doesn't block merging.
-- **A merge to `main` deploys to production**, once `check` and `e2e` pass on that commit. This is the `deploy` job in `ci.yml`.
+- **A merge to `main` deploys to production**, once CI's other jobs pass on that commit. This is the `deploy` job in `ci.yml`.
 - Both request the page afterwards and fail if it doesn't answer.
 - Both need the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without them, and on PRs from forks and Dependabot, the deploy jobs are skipped and the checks still run.
 - A copy of the template can't deploy, from GitHub or from a local machine, while its Worker is still named `frontend-groundwork`: it would replace the template's own site.

@@ -15,7 +15,9 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
+    "test:setup": "node --test tools/setup/setup.test.ts",
     "deploy": "pnpm --filter web run deploy",
+    "setup:project": "node tools/setup/setup.ts",
     "setup:browser": "pnpm --filter web exec playwright install --only-shell chromium"
   },
   "devDependencies": {

@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - tools/*
 
 # New dependencies are saved with an exact version.
 savePrefix: ""

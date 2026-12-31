@@ -60,6 +60,23 @@ jobs:
           path: apps/web/playwright-report/
           retention-days: 7
 
+  # Tries the setup command in copies of this commit. It never deploys, so it never gets the secrets.
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm setup:browser
+      - run: pnpm test:setup
+
   # A job's own "if" can't read secrets, so this job tells deploy whether they are there.
   secrets:
     if: ${{ github.event_name == 'push' }}
@@ -75,7 +92,7 @@ jobs:
           FOUND: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
 
   deploy:
-    needs: [check, e2e, secrets]
+    needs: [check, e2e, setup, secrets]
     if: ${{ github.event_name == 'push' && needs.secrets.outputs.found == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
