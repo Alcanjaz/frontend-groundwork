@@ -1,7 +1,11 @@
 /*
- * The look: colours, fonts and shadows. It is shadcn's neutral theme, with a darker destructive colour
- * and muted text in light, so that every text has a contrast of at least 4.5:1. globals.css turns these
- * variables into Tailwind's names, such as bg-primary.
+ * The look: colours, fonts and shadows. globals.css turns these variables into Tailwind's names, such as
+ * bg-primary.
+ *
+ * It is shadcn's neutral theme, except for:
+ * - muted text in light and the destructive colour, so that text has a contrast of at least 4.5:1;
+ * - the chart colours, which go from dark to light;
+ * - the sidebar's primary colour in dark, which is grey instead of blue.
  */
 @import "@fontsource-variable/geist";
 
