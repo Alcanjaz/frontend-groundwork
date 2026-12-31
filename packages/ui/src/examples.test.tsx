@@ -29,9 +29,8 @@ test("every component has examples", () => {
 test("what a component looks like comes first, and its disabled state last", () => {
   for (const { title, examples: own } of components) {
     const labels = own.map(({ label }) => label);
-    for (const first of ["Default", "Variants"]) {
-      if (labels.includes(first)) expect(labels[0], title).toBe(first);
-    }
+    const first = ["Default", "Variants"].find((label) => labels.includes(label));
+    if (first) expect(labels[0], title).toBe(first);
     if (labels.includes("Disabled")) expect(labels.at(-1), title).toBe("Disabled");
   }
 });

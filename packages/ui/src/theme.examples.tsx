@@ -1,8 +1,8 @@
 import { groupByColour, type Mode } from "./theme-values";
 
 /**
- * Every colour in theme.css that something is drawn in. A surface has the text that is used on it, and
- * `quiet` when muted and destructive text are used on it too.
+ * Every colour in theme.css that something is filled or drawn in. A surface has the text that belongs to
+ * it, which its name is written in, and `quiet` when the page's other text colours are used on it too.
  */
 const colours: { name: string; className: string; text?: string; quiet?: boolean }[] = [
   { name: "background", className: "bg-background", text: "text-foreground", quiet: true },
@@ -94,6 +94,7 @@ function Palette({ mode, className }: { mode: Mode; className: string }) {
             </div>
             {names.some(({ quiet }) => quiet) && (
               <div className="space-y-1">
+                <p className="text-foreground">foreground</p>
                 <p className="text-muted-foreground">muted-foreground</p>
                 <p className="text-destructive">destructive</p>
               </div>
