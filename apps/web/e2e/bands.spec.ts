@@ -383,3 +383,15 @@ test("the page fits a phone", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No results" })).toBeVisible();
   expect(await overflow()).toBe(0);
 });
+
+test("when the bands can't be loaded, the page says so and can try again", async ({ page }) => {
+  await open(page, "/nothing-here");
+  await page.route("**/_serverFn/**", (route) => route.abort());
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page didn’t load");
+  await expect(page).toHaveTitle(/./);
+
+  await page.unroute("**/_serverFn/**");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(bandNames(page)).toHaveCount(12);
+});

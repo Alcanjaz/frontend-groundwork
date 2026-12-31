@@ -69,10 +69,19 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Two quick taps press twice, instead of zooming in. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    @apply touch-manipulation;
   }
   ::selection {
     @apply bg-primary text-primary-foreground;
