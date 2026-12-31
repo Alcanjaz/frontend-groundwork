@@ -69,7 +69,79 @@ const parts: Record<string, { question: string; remove: (changes: Changes) => vo
       changes.replace("README.md", "The home page is an example:", "", "\n\n");
     },
   },
+  theme: {
+    question: "Keep the template's look? Without it you start with plain greys, in light mode.",
+    remove(changes) {
+      changes.set("packages/ui/src/styles/theme.css", changes.read("tools/setup/files/theme.css"));
+      changes.set("apps/web/e2e/theme.spec.ts", changes.read("tools/setup/files/theme.spec.ts"));
+      replaceFonts(changes);
+      const mode = "apps/web/src/default-mode.ts";
+      changes.replace(mode, ' = "dark";', ' = "light";');
+      changes.replace("packages/ui/src/components/button.tsx", " inset-shadow-sheen", "");
+      changes.replace("packages/ui/src/styles/globals.css", "  --inset-shadow-sheen: ", "", "\n");
+
+      // Without the words for what is gone, because this file stays in the project.
+      changes.replace(
+        "AGENTS.md",
+        "  src/styles/theme.css   the look: ",
+        "  src/styles/theme.css   the look: colours, fonts and shadows\n",
+        "\n",
+      );
+      changes.replace(
+        "AGENTS.md",
+        "- **Change the look:**",
+        "- **Change the look:** edit `packages/ui/src/styles/theme.css`. It holds all of it: the colours in light and dark, the font, and the cards' shadow. A new colour also gets its name in `globals.css`, and goes in `theme.examples.tsx`, so that its contrast is checked.\n",
+        "\n",
+      );
+      changes.replace(
+        "AGENTS.md",
+        "- **Make light the default:**",
+        '- **Make dark the default:** change `"light"` to `"dark"` at the end of the line in `apps/web/src/default-mode.ts`. The tests in `e2e/` that expect light change with it. The site opens in this mode whatever the visitor\'s system prefers.\n',
+        "\n",
+      );
+      changes.replace(
+        "AGENTS.md",
+        "- **Write a title:**",
+        "- **Write a title:** use `h1`, `h2` or `h3` with a size of `text-lg` or more, and no weight. They get the title's weight and spacing by themselves; `font-heading` gives them to anything else.\n",
+        "\n",
+      );
+    },
+  },
 };
+
+/** The font of the neutral theme. Its hash is the one that the lockfile needs. */
+const neutralFont = {
+  name: "@fontsource-variable/geist",
+  version: "6.0.1",
+  integrity:
+    "sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==",
+};
+
+/** Puts the neutral font where the theme's fonts were, in packages/ui and in the lockfile. */
+function replaceFonts(changes: Changes) {
+  const manifest = "packages/ui/package.json";
+  const lockfile = "pnpm-lock.yaml";
+  const fonts = [...changes.read(manifest).matchAll(/"(@fontsource[^"]*)": "([^"]*)"/g)];
+  if (fonts.length === 0) throw new SetupError(`${manifest} has no fonts to replace.`);
+
+  const { name, version, integrity } = neutralFont;
+  // What each font has in the files. The neutral one takes the place of the first, which keeps the order.
+  let dependency = `    "${name}": "${version}",\n`;
+  let importer = `      '${name}':\n        specifier: ${version}\n        version: ${version}\n`;
+  let resolution = `  '${name}@${version}':\n    resolution: {integrity: ${integrity}}\n\n`;
+  let snapshot = `  '${name}@${version}': {}\n\n`;
+  for (const [, font, used] of fonts) {
+    changes.replace(manifest, `    "${font}": "${used}",\n`, dependency);
+    changes.replace(
+      lockfile,
+      `      '${font}':\n        specifier: ${used}\n        version: ${used}\n`,
+      importer,
+    );
+    changes.replace(lockfile, `  '${font}@${used}':\n    resolution: `, resolution, "\n\n");
+    changes.replace(lockfile, `  '${font}@${used}': {}\n\n`, snapshot);
+    dependency = importer = resolution = snapshot = "";
+  }
+}
 
 const usage = `Usage: pnpm setup:project --name my-app [--holder "Your Name"] ${Object.keys(parts)
   .map((part) => `[--no-${part}]`)
@@ -282,6 +354,9 @@ async function main() {
     return;
   }
   changes.write();
+  if (changes.files.has("pnpm-lock.yaml")) {
+    console.log("\nThe dependencies changed. Run pnpm install.");
+  }
   console.log(
     `\nThis is now ${answers.name}. Look at the changes with git diff, then commit them.`,
   );

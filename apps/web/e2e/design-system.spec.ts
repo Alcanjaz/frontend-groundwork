@@ -2,6 +2,8 @@ import { readdirSync } from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { defaultMode } from "../src/default-mode";
+
 const componentFiles = readdirSync(
   new URL("../../../packages/ui/src/components", import.meta.url),
 ).filter((file) => file.endsWith(".examples.tsx"));
@@ -53,26 +55,27 @@ test("the switch changes the mode, and leaving the page resets it", async ({ pag
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const background = () =>
     page.locator("body").evaluate((body) => getComputedStyle(body).backgroundColor);
-  await expect(button("Dark")).toHaveAttribute("aria-pressed", "true");
-  const dark = await background();
+  const [first, other] = defaultMode === "dark" ? ["Dark", "Light"] : ["Light", "Dark"];
+  await expect(button(first)).toHaveAttribute("aria-pressed", "true");
+  const atFirst = await background();
 
-  await button("Light").click();
-  await expect(html).toHaveCSS("color-scheme", "light");
-  expect(await background()).not.toBe(dark);
+  await button(other).click();
+  await expect(html).toHaveCSS("color-scheme", other.toLowerCase());
+  expect(await background()).not.toBe(atFirst);
 
   // Pressing the chosen mode again keeps it.
-  await button("Light").click();
-  await expect(button("Light")).toHaveAttribute("aria-pressed", "true");
-  await expect(html).toHaveCSS("color-scheme", "light");
+  await button(other).click();
+  await expect(button(other)).toHaveAttribute("aria-pressed", "true");
+  await expect(html).toHaveCSS("color-scheme", other.toLowerCase());
 
   await page.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL("/");
-  await expect(html).toHaveCSS("color-scheme", "dark");
-  expect(await background()).toBe(dark);
+  await expect(html).toHaveCSS("color-scheme", defaultMode);
+  expect(await background()).toBe(atFirst);
 
   await page.goBack();
-  await expect(button("Dark")).toHaveAttribute("aria-pressed", "true");
-  await expect(html).toHaveCSS("color-scheme", "dark");
+  await expect(button(first)).toHaveAttribute("aria-pressed", "true");
+  await expect(html).toHaveCSS("color-scheme", defaultMode);
 });
 
 test("the page fits a phone", async ({ page }) => {

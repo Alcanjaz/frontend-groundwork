@@ -120,20 +120,42 @@ test("text that isn't where it should be stops it before it writes anything", ()
   refuses(path, ["--name", "my-app"], /cloudflare\.config\.ts isn't as the setup expects/);
 });
 
+/** Searches the files that git knows, so add the changes first. */
+function hasNoTraceOfTheLook(path: string) {
+  const search = ["grep", "--ignore-case", "--extended-regexp"];
+  const mentions = run(path, "git", ...search, "burgund|lipstick|chonburi|figtree");
+  assert.equal(mentions.status, 1, `The look is still in:\n${mentions.output}`);
+  // The example's covers may have code for a grain of their own, which this theme leaves off.
+  const example = [":!apps/web/src/features/bands", ":!apps/web/e2e/bands.spec.ts"];
+  const grain = run(path, "git", ...search, "grain", "--", ".", ...example);
+  assert.equal(grain.status, 1, `The grain is still in:\n${grain.output}`);
+
+  // Colours are grey when their second number is 0. Only the one for errors isn't.
+  const colours = succeed(path, "git", "grep", "oklch([0-9]").trim().split("\n");
+  const coloured = colours.filter((line) => !/--destructive:|oklch\([\d.]+ 0 0/.test(line));
+  assert.deepEqual(coloured, []);
+}
+
 // The longest name there can be shows that no changed line gets too long for the formatter.
 const longest = `my-app-${"x".repeat(47)}`;
 
-for (const { name, title, args, example } of [
-  { name: "my-app", title: "My app", args: [], example: true },
-  {
-    name: longest,
-    title: longest.replaceAll("-", " ").replace("my", "My"),
-    args: ["--no-example", "--holder", "Grace $& Example"],
-    example: false,
-  },
+const long = {
+  name: longest,
+  title: longest.replaceAll("-", " ").replace("my", "My"),
+  holder: "Grace $& Example",
+};
+const short = { name: "my-app", title: "My app", holder: "Ada Example" };
+
+for (const { name, title, holder, example, theme } of [
+  { ...short, example: true, theme: true },
+  { ...long, example: false, theme: true },
+  { ...long, example: true, theme: false },
+  { ...short, example: false, theme: false },
 ]) {
-  test(`a project ${example ? "with" : "without"} the example passes pnpm check`, () => {
-    const path = copy(example ? "with-example" : "without-example");
+  const flags = [...(example ? [] : ["--no-example"]), ...(theme ? [] : ["--no-theme"])];
+  test(`a project made with ${flags.join(" and ") || "neither option"} passes its checks`, () => {
+    const path = copy(["project", ...flags].join(""));
+    const args = holder === "Ada Example" ? flags : [...flags, "--holder", holder];
     const read = (file: string) => readFileSync(join(path, file), "utf8");
     // Through pnpm, as the documentation says.
     succeed(path, "pnpm", "install", "--frozen-lockfile", "--prefer-offline");
@@ -143,10 +165,9 @@ for (const { name, title, args, example } of [
     assert.match(read("apps/web/cloudflare.config.ts"), new RegExp(`name: "${name}"`));
     assert.ok(read("apps/web/src/routes/__root.tsx").includes(`{ title: "${title}" }`));
     assert.ok(read("README.md").startsWith(`# ${title}\n`));
-    const holder = example ? "Ada Example" : "Grace $& Example";
     assert.ok(read("LICENSE").includes(`Copyright (c) ${new Date().getFullYear()} ${holder}\n`));
     assert.equal(read("CLAUDE.md"), "@AGENTS.md\n");
-    assert.deepEqual(JSON.parse(read("template.json")).setup, { name, example });
+    assert.deepEqual(JSON.parse(read("template.json")).setup, { name, example, theme });
 
     assert.equal(existsSync(join(path, "apps/web/src/features/bands")), example);
     assert.equal(existsSync(join(path, "apps/web/e2e/bands.spec.ts")), example);
@@ -160,6 +181,8 @@ for (const { name, title, args, example } of [
     const search = ["grep", "--ignore-case", "--extended-regexp", pattern];
     const mentions = run(path, "git", ...search, "--", ".", ":!template.json");
     assert.equal(mentions.status, 1, `The template's name is still in:\n${mentions.output}`);
+
+    if (!theme) hasNoTraceOfTheLook(path);
 
     refuses(path, ["--name", "another-app"], /already run/);
     succeed(path, "git", "commit", "--quiet", "--message", "Set up the project");

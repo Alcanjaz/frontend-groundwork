@@ -30,13 +30,14 @@ In a copy of the template, with everything committed:
 pnpm setup:project --name my-app
 ```
 
-It gives the project its name, page title, README and licence holder, and removes what only the template needs. It runs once, and `git restore .` undoes it until you commit.
+It gives the project its name, page title, README and licence holder, and removes what only the template needs. It runs once, and `git restore .` undoes it until you commit. `--no-theme` changes the fonts, so run `pnpm install` after it.
 
 | Option          | Does                                                                          |
 | --------------- | ----------------------------------------------------------------------------- |
 | `--name my-app` | The project, its Worker and so its address. Lowercase letters, digits, dashes |
 | `--holder "X"`  | Who holds the licence. Git's `user.name` if you leave it out                  |
 | `--no-example`  | Deletes the band browser and its tests, and leaves a starter page             |
+| `--no-theme`    | Starts with plain greys, Geist and light mode instead of the template's look  |
 | `--yes`         | Asks nothing. Without a terminal it never asks                                |
 | `--dry-run`     | Lists the files it would change, and changes none                             |
 

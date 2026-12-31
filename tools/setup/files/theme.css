@@ -1,0 +1,92 @@
+/*
+ * The look: colours, fonts and shadows. It is shadcn's neutral theme, with a darker destructive colour
+ * and muted text in light, so that every text has a contrast of at least 4.5:1. globals.css turns these
+ * variables into Tailwind's names, such as bg-primary.
+ */
+@import "@fontsource-variable/geist";
+
+:root {
+  --body-font: "Geist Variable", sans-serif;
+  /* Titles. */
+  --heading-font: var(--body-font);
+  --heading-weight: 600;
+  --heading-tracking: -0.025em;
+
+  /* One ramp from dark to light, the same in both modes. */
+  --chart-1: oklch(0.19 0 0);
+  --chart-2: oklch(0.38 0 0);
+  --chart-3: oklch(0.56 0 0);
+  --chart-4: oklch(0.74 0 0);
+  --chart-5: oklch(0.93 0 0);
+}
+
+/* Light */
+:root {
+  color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.54 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.48 0.19 27.3);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  /* Cards have no outline: a shadow lifts them in light, and their lighter colour does in dark. */
+  --card-shadow: 0 1px 2px oklch(0.145 0 0 / 8%), 0 14px 32px -14px oklch(0.145 0 0 / 28%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.83 0.1 22.2);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --card-shadow: 0 0 transparent;
+}
+
+@layer base {
+  body {
+    /* Never draw a bold that the font doesn't have. */
+    font-synthesis-weight: none;
+  }
+}
