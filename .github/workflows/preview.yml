@@ -1,0 +1,108 @@
+name: Preview
+
+# Never change this to pull_request_target: that would give the secrets to code from any fork.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+# One at a time for each PR, so closing it waits for a deploy that is still running.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  CF_SEND_TELEMETRY: "false"
+  PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+
+jobs:
+  # A job's own "if" can't read secrets, so this job tells the others whether they are there.
+  # Forks and Dependabot don't get them.
+  secrets:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      found: ${{ steps.secrets.outputs.found }}
+    steps:
+      - id: secrets
+        run: echo "found=$FOUND" >> "$GITHUB_OUTPUT"
+        env:
+          FOUND: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+
+  preview:
+    needs: secrets
+    if: ${{ needs.secrets.outputs.found == 'true' && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: deploy
+        run: pnpm --filter web run deploy:preview "$PREVIEW_NAME"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # Apart from the deploy, so that the PR's code never runs with permission to write to PRs.
+  comment:
+    needs: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post the address, or update the comment that has it
+        run: |
+          marker="<!-- preview -->"
+          body="$marker
+          **Preview:** $URL
+
+          Shows $COMMIT merged into the base branch. Deleted when this PR closes."
+          comment=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --jq \
+            ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" --raw-field body="$body" --silent
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --raw-field body="$body" --silent
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          URL: ${{ needs.preview.outputs.url }}
+
+  # GitHub doesn't run this when the PR has a merge conflict. The deploy job in ci.yml deletes those.
+  delete:
+    needs: secrets
+    if: ${{ needs.secrets.outputs.found == 'true' && github.event.action == 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Not the PR's own code, which may be too broken to run.
+          ref: ${{ github.event.pull_request.base.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web run delete:preview "$PREVIEW_NAME"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

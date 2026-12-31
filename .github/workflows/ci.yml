@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
 
+# On main, runs are never cancelled and wait for each other, so deploys can't overlap or stop halfway.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -58,3 +59,51 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report/
           retention-days: 7
+
+  # A job's own "if" can't read secrets, so this job tells deploy whether they are there.
+  secrets:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      found: ${{ steps.secrets.outputs.found }}
+    steps:
+      - id: secrets
+        run: echo "found=$FOUND" >> "$GITHUB_OUTPUT"
+        env:
+          FOUND: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+
+  deploy:
+    needs: [check, e2e, secrets]
+    if: ${{ github.event_name == 'push' && needs.secrets.outputs.found == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # GitHub runs no workflow when a PR with a merge conflict is closed, so its preview is still there.
+      - name: Delete the previews that closed PRs left behind
+        run: |
+          numbers=$(gh pr list --state closed --search "is:unmerged sort:updated-desc" --limit 20 --json number --jq ".[].number")
+          for number in $numbers; do
+            pnpm --filter web run delete:preview "pr-$number"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

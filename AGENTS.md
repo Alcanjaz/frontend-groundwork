@@ -14,6 +14,7 @@ Run them from the root. None of them asks questions, and all of them exit with a
 | `pnpm check`           | Format, lint, types, component tests and build. Run it before every commit               |
 | `pnpm fix`             | Fixes formatting and what lint can fix                                                   |
 | `PORT=N pnpm test:e2e` | Builds the site and tests it in Chromium. The port is 4173 if you leave it out           |
+| `pnpm run deploy`      | Builds, deploys to production and requests the page. Needs a Cloudflare login            |
 
 A change is done when `pnpm check` and `pnpm test:e2e` pass. CI runs the same two.
 
@@ -26,6 +27,7 @@ apps/web/                the site
   src/routes/            pages; the file name is the address
   e2e/                   browser tests of the built site
   cloudflare.config.ts   the Worker: name, settings, bindings
+  scripts/deploy.ts      deploys to production and to previews
 packages/ui/             components and theme, used as @workspace/ui
   src/components/        one file per component, with its examples and tests beside it
   src/examples.ts        collects the examples, for the page and the tests
@@ -33,6 +35,16 @@ packages/ui/             components and theme, used as @workspace/ui
   src/screen.examples.tsx a small screen that uses the components together
   src/styles/globals.css the theme: colours, type, corners, spacing
 ```
+
+## Deploys
+
+- **A PR** gets a preview at a public address of its own, in one comment that is updated on each push. Closing the PR deletes the preview. If the PR has a merge conflict when it closes, the next deploy to production deletes it. This is `.github/workflows/preview.yml`, and it doesn't block merging.
+- **A merge to `main` deploys to production**, once `check` and `e2e` pass on that commit. This is the `deploy` job in `ci.yml`.
+- Both request the page afterwards and fail if it doesn't answer.
+- Both need the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without them, and on PRs from forks and Dependabot, the deploy jobs are skipped and the checks still run.
+- A copy of the template can't deploy, from GitHub or from a local machine, while its Worker is still named `frontend-groundwork`: it would replace the template's own site.
+- `pnpm run deploy` skips the checks and deploys what is in the working tree. Merging is the normal way. `pnpm deploy` is a different command, built into pnpm.
+- To undo a deploy, revert its PR and merge that.
 
 ## Rules
 
