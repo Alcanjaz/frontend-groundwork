@@ -14,7 +14,7 @@ Run them from the root. None of them asks questions, and all of them exit with a
 | `pnpm check`           | Format, lint, types, component tests and build. Run it before every commit               |
 | `pnpm fix`             | Fixes formatting and what lint can fix                                                   |
 | `PORT=N pnpm test:e2e` | Builds the site and tests it in Chromium. The port is 4173 if you leave it out           |
-| `pnpm setup:project`   | Turns a copy of the template into a project. See below                                   |
+| `pnpm setup:project`   | Turns a copy of the template into a project. Does ask, but only in a terminal            |
 | `pnpm test:setup`      | Tries the setup in copies of the last commit. Takes a few minutes                        |
 | `pnpm run deploy`      | Builds, deploys to production and requests the page. Needs a Cloudflare login            |
 

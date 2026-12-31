@@ -1,5 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { buttonVariants } from "@workspace/ui/components/button";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -12,9 +11,6 @@ function Home() {
         <code className="font-mono text-sm text-foreground">apps/web/src/routes/index.tsx</code> to
         replace this page.
       </p>
-      <Link to="/design-system" className={buttonVariants({ size: "lg" })}>
-        See the design system
-      </Link>
     </main>
   );
 }
