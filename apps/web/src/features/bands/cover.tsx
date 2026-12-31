@@ -13,7 +13,8 @@ export function Cover({ band }: { band: Band }) {
     <Artwork
       name={`${band.id} ${band.album}`}
       picture={pictureFor(band)}
-      className="aspect-square rounded-lg"
+      brightest={0.8}
+      className="aspect-square rounded-[3px]"
     />
   );
 }

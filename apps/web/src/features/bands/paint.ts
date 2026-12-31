@@ -4,10 +4,6 @@
  */
 export type Picture = (x: number, y: number) => number;
 
-/** Dimmed, no dot is brighter than this, however strong the grain, so that text on it stays readable. */
-const dimmedBrightness = 0.42;
-const dimmedGrain = 0.6;
-
 /** How long to paint before the browser gets a turn, in milliseconds. */
 const slice = 8;
 
@@ -25,7 +21,7 @@ const painted = new Map<string, { version: string; image: ImageData }>();
  */
 export function keepPainted(
   canvas: HTMLCanvasElement,
-  { name, picture, dimmed }: { name: string; picture: Picture; dimmed: boolean },
+  { name, picture, brightest }: { name: string; picture: Picture; brightest: number },
 ) {
   // It also reports the first size, before the browser draws the page.
   const observer = new ResizeObserver(() => {
@@ -34,7 +30,7 @@ export function keepPainted(
     const height = Math.round(canvas.clientHeight * scale);
     if (width === 0 || height === 0) return;
     const look = readLook(canvas);
-    const version = JSON.stringify([width, height, scale, look]);
+    const version = JSON.stringify([width, height, scale, brightest, look]);
     const ready = painted.get(name);
     if (ready?.version === version) {
       waiting.delete(canvas);
@@ -44,7 +40,7 @@ export function keepPainted(
     if (waiting.size === 0) setTimeout(work);
     waiting.set(
       canvas,
-      paint(canvas, { name, version, width, height, scale, look, picture, dimmed }),
+      paint(canvas, { name, version, width, height, scale, look, picture, brightest }),
     );
   });
   observer.observe(canvas);
@@ -79,12 +75,11 @@ function* paint(
     scale: number;
     look: Look;
     picture: Picture;
-    dimmed: boolean;
+    brightest: number;
   },
 ) {
-  const { name, version, width, height, scale, look, picture, dimmed } = job;
-  const brightest = dimmed ? dimmedBrightness : 1;
-  const grain = look.grain * 0.0042 * (dimmed ? dimmedGrain : 1);
+  const { name, version, width, height, scale, look, picture, brightest } = job;
+  const grain = look.grain * 0.0025;
   const palette = mixPalette(look.colors);
   const image = new ImageData(width, height);
   const pixels = new Uint32Array(image.data.buffer);

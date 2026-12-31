@@ -64,7 +64,7 @@ test("every album is shown, with a cover, a genre and its description", async ({
   ).toContainText("Neon Reverie blends futuristic synth");
   // An album without a description has nothing in its place.
   await expect(albums(page).getByRole("listitem").filter({ hasText: "Silver Strings" })).toHaveText(
-    "Silver StringsResonancecountry",
+    "Silver StringsResonance · country",
   );
 });
 
@@ -134,10 +134,10 @@ test("the covers and the curtain use the theme's chart colours and grain", async
     );
   await expect.poll(colorful).toBe(0);
 
-  // Without grain, two dots next to each other on the curtain are never far apart.
+  // The pleats hang straight down, so without grain a dot is hardly different from the one below it.
   const largestStep = await page.locator("header canvas").evaluate((canvas) => {
     if (!(canvas instanceof HTMLCanvasElement)) return Infinity;
-    const { data = [] } = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, 1) ?? {};
+    const { data = [] } = canvas.getContext("2d")?.getImageData(0, 0, 1, canvas.height) ?? {};
     let largest = 0;
     for (let dot = 4; dot < data.length; dot += 4) {
       largest = Math.max(largest, Math.abs((data[dot] ?? 0) - (data[dot - 4] ?? 0)));
@@ -160,7 +160,8 @@ test("the title is easy to read on every part of the curtain", async ({ page }) 
       const canvas = header.querySelector("canvas");
       const context = canvas?.getContext("2d");
       if (!dot || !canvas || !context) return [];
-      dot.fillStyle = getComputedStyle(header).color;
+      // The line under the title is the fainter of the two.
+      dot.fillStyle = getComputedStyle(header.querySelector("p") ?? header).color;
       dot.fillRect(0, 0, 1, 1);
       const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
       // Every colour once: there are far fewer of them than dots.
@@ -171,7 +172,13 @@ test("the title is easy to read on every part of the curtain", async ({ page }) 
       ];
     });
     expect(curtain).not.toEqual([]);
-    const contrast = (luminance(text) + 0.05) / (Math.max(...curtain.map(luminance)) + 0.05);
+    const brightest = curtain.reduce((one, other) =>
+      luminance(one) > luminance(other) ? one : other,
+    );
+    // What shows of the text's colour is its fourth number, and the rest is the curtain.
+    const share = (text[3] ?? 0) / 255;
+    const shown = brightest.map((value, index) => (text[index] ?? 0) * share + value * (1 - share));
+    const contrast = (luminance(shown) + 0.05) / (luminance(brightest) + 0.05);
     expect(contrast, `at ${width}px`).toBeGreaterThanOrEqual(4.5);
   }
 });
@@ -329,22 +336,24 @@ for (const width of [320, 768, 1024, 1440]) {
       await released;
       await route.continue();
     });
-    // The first six covers, or what is in their place.
+    // The covers, or what is in their place.
     const covers = () =>
       page.locator("main .aspect-square").evaluateAll((elements) =>
-        elements.slice(0, 6).map((element) => {
-          const { x, y, width: size } = element.getBoundingClientRect();
-          return [x, y + window.scrollY, size].map(Math.round);
-        }),
+        elements
+          .filter((element) => element.checkVisibility())
+          .map((element) => {
+            const { x, y, width: size } = element.getBoundingClientRect();
+            return [x, y + window.scrollY, size].map(Math.round);
+          }),
       );
 
     await page.getByRole("link", { name: "Go to the home page" }).click();
     await expect(page.getByRole("status")).toHaveText("Loading albums");
     const before = await covers();
-    expect(before).toHaveLength(6);
+    expect(before.length).toBeGreaterThan(1);
     release();
     await expect(bandNames(page)).toHaveCount(12);
-    expect(await covers()).toEqual(before);
+    expect((await covers()).slice(0, before.length)).toEqual(before);
   });
 }
 

@@ -5,7 +5,7 @@ import type { Band } from "./bands";
 import { Cover } from "./cover";
 import { filterBands, type Filters, listGenres } from "./filters";
 import { GenreFilter } from "./genre-filter";
-import { bar, descriptionBox, grid, Page } from "./layout";
+import { bar, grid, Page } from "./layout";
 import { SearchField } from "./search-field";
 
 /** The page. The route owns the filters, because they live in the URL. */
@@ -72,12 +72,18 @@ function Album({ band }: { band: Band }) {
   return (
     <>
       <Cover band={band} />
-      <h2 className="mt-4 text-[1.3125rem] leading-6.5 break-words">{band.name}</h2>
-      <div className="mt-1 flex justify-between gap-4 text-sm text-muted-foreground">
-        <p>{band.album}</p>
-        <p className="capitalize">{band.genre}</p>
-      </div>
-      {band.description && <p className={`${descriptionBox} text-pretty`}>{band.description}</p>}
+      <h2 className="mt-4 text-lg leading-6 break-words sm:text-[1.3125rem]">{band.name}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {/* On a phone the genre has a line of its own, because the two rarely fit on one. */}
+        {band.album}{" "}
+        <span aria-hidden="true" className="max-sm:hidden">
+          ·
+        </span>{" "}
+        <span className="capitalize max-sm:block">{band.genre}</span>
+      </p>
+      {band.description && (
+        <p className="mt-2 text-sm text-pretty text-muted-foreground">{band.description}</p>
+      )}
     </>
   );
 }

@@ -1,8 +1,11 @@
 import { Skeleton } from "@workspace/ui/components/skeleton";
 
-import { bar, descriptionBox, grid, Page } from "./layout";
+import { bar, grid, Page } from "./layout";
 
-/** The page's outline, as large as the page itself, shown when the bands take a while to arrive. */
+/**
+ * The page's outline, shown when the bands take a while to arrive. It has one row of albums: how high
+ * a row is depends on the texts, so a second one would move when they arrive.
+ */
 export function BandBrowserLoading() {
   return (
     <Page>
@@ -18,13 +21,11 @@ export function BandBrowserLoading() {
         <Skeleton className="h-5 w-16 sm:ml-auto" />
       </div>
       <div className={grid}>
-        {Array.from({ length: 6 }, (_, index) => (
-          <div key={index}>
-            <Skeleton className="aspect-square rounded-lg" />
-            <Skeleton className="mt-4 h-6.5 w-1/2" />
-            <Skeleton className="mt-1 h-5 w-1/3" />
-            {/* Of the first six albums, the first and the fifth have a description. */}
-            {index % 4 === 0 && <Skeleton className={descriptionBox} />}
+        {["", "", "max-md:hidden", "max-lg:hidden"].map((shown, index) => (
+          <div key={index} className={shown}>
+            <Skeleton className="aspect-square rounded-[3px]" />
+            <Skeleton className="mt-4 h-6 w-2/3" />
+            <Skeleton className="mt-1 h-5 w-1/2" />
           </div>
         ))}
       </div>

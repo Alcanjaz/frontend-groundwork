@@ -70,6 +70,14 @@ export function curtain([a, b, c]: Variation): Picture {
   };
 }
 
+/** A closed curtain in narrow pleats, for the header. It sinks into the page at the bottom. */
+export const pleats: Picture = (x, y) => {
+  const across = x + 0.004 * sin(y * 4 + x * 9);
+  const pleat = 0.5 + 0.5 * sin(across * 150 + 2.2 * sin(across * 23));
+  const breadth = 0.6 + 0.4 * sin(across * 9 + 1);
+  return (0.12 + 0.88 * pleat ** 2.2 * breadth) * (1 - y) ** 0.8;
+};
+
 export function scallops([a, b]: Variation): Picture {
   const across = 2 + floor(a * 3);
   const rings = 2 + floor(b * 3);

@@ -10,21 +10,21 @@ import { keepPainted, type Picture } from "./paint";
 export function Artwork({
   name,
   picture,
-  dimmed = false,
+  brightest,
   className,
 }: {
   /** Tells pictures apart. The same name always has to come with the same picture. */
   name: string;
   picture: Picture;
-  /** Dark enough for text in the lightest chart colour on top. */
-  dimmed?: boolean;
+  /** No dot is brighter than this, from 0 to 1. Text on it needs 0.42 or less. */
+  brightest: number;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useLayoutEffect(
-    () => (canvas.current ? keepPainted(canvas.current, { name, picture, dimmed }) : undefined),
-    [name, picture, dimmed],
+    () => (canvas.current ? keepPainted(canvas.current, { name, picture, brightest }) : undefined),
+    [name, picture, brightest],
   );
 
   return (
