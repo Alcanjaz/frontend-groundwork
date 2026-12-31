@@ -25,6 +25,7 @@ A change is done when `pnpm check` and `pnpm test:e2e` pass. CI runs the same tw
 ```
 apps/web/                the site
   src/routes/            pages; the file name is the address
+  src/features/bands/    the example: a page with filters in the URL and data from the server
   e2e/                   browser tests of the built site
   cloudflare.config.ts   the Worker: name, settings, bindings
   scripts/deploy.ts      deploys to production and to previews
@@ -60,6 +61,7 @@ packages/ui/             components and theme, used as @workspace/ui
 - **Add a component from shadcn:** `pnpm --filter @workspace/ui exec shadcn add <name>`, then `pnpm fix`, then write its examples. Import it as `@workspace/ui/components/<name>`.
 - **Write a component's examples:** create `<name>.examples.tsx` beside it and export one function per example, showing its variants and states with realistic content. They appear on `/design-system` by themselves, and `pnpm check` renders each one in light and dark and looks for accessibility problems with axe. A component without examples fails. If it has behaviour of its own, write `<name>.test.tsx` too.
 - **Change the look:** edit `globals.css`. A new colour also goes in `theme.examples.tsx`, so that its contrast is checked.
+- **Remove the example:** delete `apps/web/src/features/bands/` and `apps/web/e2e/bands.spec.ts`, and put your own page in `apps/web/src/routes/index.tsx`. Nothing else uses it.
 - **Remove the design system page:** delete `apps/web/src/routes/design-system.tsx` and `apps/web/e2e/design-system.spec.ts`, then run `pnpm build`. The examples keep working as tests.
 - **Add a Cloudflare binding:** add it to `env` in `cloudflare.config.ts` and read it with `import { env } from "cloudflare:workers"`. `pnpm check` updates its types.
 - **Use Cloudflare's CLI:** `pnpm --filter web exec cf`. It replaces Wrangler here; don't add a Wrangler file.

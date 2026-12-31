@@ -1,23 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buttonVariants } from "@workspace/ui/components/button";
 
-export const Route = createFileRoute("/")({ component: Home });
+import { BandBrowser } from "@/features/bands/band-browser";
+import { getBands } from "@/features/bands/bands";
+import { type Filters, parseFilters } from "@/features/bands/filters";
+import { BandBrowserLoading } from "@/features/bands/loading";
+
+export const Route = createFileRoute("/")({
+  validateSearch: parseFilters,
+  loader: () => getBands(),
+  // The bands change only with a deploy, so filtering never asks the server for them again.
+  staleTime: Infinity,
+  pendingComponent: BandBrowserLoading,
+  component: Home,
+});
 
 function Home() {
+  const bands = Route.useLoaderData();
+  const filters = Route.useSearch();
+  const navigate = Route.useNavigate();
+
   return (
-    <main className="mx-auto flex min-h-svh max-w-xl flex-col items-start justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Frontend groundwork</h1>
-      <p className="text-pretty text-muted-foreground">
-        TanStack Start, Tailwind and shadcn/ui, running on Cloudflare Workers. Edit{" "}
-        <code className="font-mono text-sm text-foreground">apps/web/src/routes/index.tsx</code> to
-        replace this page.
-      </p>
-      <a
-        href="https://github.com/Alcanjaz/frontend-groundwork"
-        className={buttonVariants({ size: "lg" })}
-      >
-        View the source
-      </a>
-    </main>
+    <BandBrowser
+      bands={bands}
+      filters={filters}
+      onFilter={(change: Filters) =>
+        void navigate({
+          search: (current) => parseFilters({ ...current, ...change }),
+          replace: true,
+          resetScroll: false,
+        })
+      }
+    />
   );
 }
