@@ -1,0 +1,91 @@
+/*
+ * The look: colours, fonts and grain. Everything that makes this theme is in this file, so replacing it
+ * replaces the look. globals.css turns these variables into Tailwind's names, such as bg-primary.
+ */
+@import "@fontsource-variable/figtree";
+@import "@fontsource/chonburi";
+
+:root {
+  --body-font: "Figtree Variable", sans-serif;
+  /* Titles. The font has this one weight. */
+  --heading-font: "Chonburi", serif;
+  --heading-weight: 400;
+  --heading-tracking: -0.015em;
+
+  /* How strong the grain on the page's background is, from 0 to 100. 0 turns it off. */
+  --grain: 20;
+
+  /* One ramp from dark to light, the same in both modes. */
+  --chart-1: oklch(0.19 0.07 5);
+  --chart-2: oklch(0.38 0.14 10);
+  --chart-3: oklch(0.56 0.21 14);
+  --chart-4: oklch(0.74 0.165 358);
+  --chart-5: oklch(0.93 0.035 350);
+}
+
+/* Light */
+:root {
+  color-scheme: light;
+  --background: oklch(0.945 0.026 355);
+  --foreground: oklch(0.27 0.095 8);
+  --card: oklch(0.982 0.009 355);
+  --primary: oklch(0.5 0.19 10);
+  --primary-foreground: oklch(0.98 0.01 355);
+  --secondary: oklch(0.9 0.045 355);
+  --muted-foreground: oklch(0.46 0.1 8);
+  --destructive: oklch(0.47 0.115 50);
+  --border: oklch(0.86 0.05 355);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.2 0.07 5);
+  --foreground: oklch(0.95 0.022 350);
+  --card: oklch(0.25 0.085 5);
+  --primary: oklch(0.74 0.165 358);
+  --primary-foreground: oklch(0.2 0.07 5);
+  --secondary: oklch(0.31 0.1 5);
+  --muted-foreground: oklch(0.79 0.07 355);
+  --destructive: oklch(0.82 0.12 65);
+  --border: oklch(0.38 0.1 5);
+}
+
+/* The colours that are the same as another one, in both modes. */
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--primary);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@layer base {
+  body {
+    /* Never draw a bold that the font doesn't have. */
+    font-synthesis-weight: none;
+  }
+
+  /* The grain: black and white specks over the background's colour, and behind everything else. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: calc(var(--grain) / 100);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='grain' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 1'/%3E%3CfeFuncG type='discrete' tableValues='0 1'/%3E%3CfeFuncB type='discrete' tableValues='0 1'/%3E%3CfeFuncA type='linear' slope='0.4' intercept='-0.12'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23grain)'/%3E%3C/svg%3E");
+  }
+}

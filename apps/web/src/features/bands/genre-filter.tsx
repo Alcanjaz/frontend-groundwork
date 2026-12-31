@@ -26,12 +26,7 @@ export function GenreFilter({
       }}
     >
       {[all, ...genres].map((genre) => (
-        <ToggleGroupItem
-          key={genre}
-          value={genre}
-          // Stronger than the usual pressed colour, which is hard to tell from an unpressed one.
-          className="capitalize aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/80"
-        >
+        <ToggleGroupItem key={genre} value={genre} className="capitalize">
           {genre}
         </ToggleGroupItem>
       ))}

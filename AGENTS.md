@@ -48,6 +48,7 @@ A change to a file that the setup edits is done when `pnpm test:setup` passes to
 apps/web/                the site
   src/routes/            pages; the file name is the address
   src/features/bands/    the example: a page with filters in the URL and data from the server
+  src/default-mode.ts    dark or light: the mode the site opens in
   e2e/                   browser tests of the built site
   cloudflare.config.ts   the Worker: name, settings, bindings
   scripts/deploy.ts      deploys to production and to previews
@@ -56,7 +57,8 @@ packages/ui/             components and theme, used as @workspace/ui
   src/examples.ts        collects the examples, for the page and the tests
   src/theme.examples.tsx the theme's colours, type and corners
   src/screen.examples.tsx a small screen that uses the components together
-  src/styles/globals.css the theme: colours, type, corners, spacing
+  src/styles/theme.css   the look: colours, fonts and grain
+  src/styles/globals.css the rest of the CSS: Tailwind, the names of the colours, corners, spacing
 tools/setup/             the setup command, which runs once
 template.json            the template, and what was chosen at setup
 ```
@@ -74,7 +76,7 @@ template.json            the template, and what was chosen at setup
 ## Rules
 
 - `packages/` never imports from `apps/`. Lint checks this.
-- Use the theme's names for colours (`bg-primary`, `text-muted-foreground`), never raw values. To change the look, edit `globals.css`.
+- Use the theme's names for colours (`bg-primary`, `text-muted-foreground`), never raw values. To change the look, edit `theme.css`.
 - Server code runs in Workers, not in Node: there is no disk to read from while serving. Import data files, or use a binding.
 - Dependencies have exact versions. A version used by more than one package goes in the catalog in `pnpm-workspace.yaml`, and its `package.json` entries say `catalog:`.
 - `src/routeTree.gen.ts` is written by the dev server and the build. Never edit it, and commit it when it changes.
@@ -83,8 +85,10 @@ template.json            the template, and what was chosen at setup
 
 - **Add a page:** create `apps/web/src/routes/<address>.tsx` that exports `Route = createFileRoute("/<address>")({ component })`. Then run `pnpm build` to update the route tree.
 - **Add a component from shadcn:** `pnpm --filter @workspace/ui exec shadcn add <name>`, then `pnpm fix`, then write its examples. Import it as `@workspace/ui/components/<name>`.
-- **Write a component's examples:** create `<name>.examples.tsx` beside it and export one function per example, showing its variants and states with realistic content. They appear on `/design-system` by themselves, and `pnpm check` renders each one in light and dark and looks for accessibility problems with axe. A component without examples fails. If it has behaviour of its own, write `<name>.test.tsx` too.
-- **Change the look:** edit `globals.css`. A new colour also goes in `theme.examples.tsx`, so that its contrast is checked.
+- **Write a component's examples:** create `<name>.examples.tsx` beside it and export one function per example, showing its variants and states with realistic content. They appear on `/design-system` by themselves, and `pnpm check` renders each one in light and dark and looks for accessibility problems with axe. A component without examples fails. axe sees them at rest, so if its colours change under the pointer, add it to `src/states.test.tsx` too. If it has behaviour of its own, write `<name>.test.tsx` too.
+- **Change the look:** edit `packages/ui/src/styles/theme.css`. It holds all of it: the colours in light and dark, the fonts, and the grain on the page's background (`--grain`, from 0 to 100, where 0 turns it off). A new colour also gets its name in `globals.css`, and goes in `theme.examples.tsx`, so that its contrast is checked.
+- **Make light the default:** change `"dark"` to `"light"` at the end of the line in `apps/web/src/default-mode.ts`. The tests in `e2e/` that expect dark change with it. The site opens in this mode whatever the visitor's system prefers.
+- **Write a title:** use `h1`, `h2` or `h3` with a size of `text-lg` or more, and no weight. They get the title font by themselves; `font-heading` gives it to anything else. The font has one weight, so never add `font-bold` or `font-semibold`.
 - **Remove the example:** delete `apps/web/src/features/bands/` and `apps/web/e2e/bands.spec.ts`, and put your own page in `apps/web/src/routes/index.tsx`. Nothing else uses it.
 - **Remove the design system page:** delete `apps/web/src/routes/design-system.tsx` and `apps/web/e2e/design-system.spec.ts`, then run `pnpm build`. The examples keep working as tests.
 - **Add a Cloudflare binding:** add it to `env` in `cloudflare.config.ts` and read it with `import { env } from "cloudflare:workers"`. `pnpm check` updates its types.

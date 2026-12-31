@@ -15,8 +15,8 @@ test("the home page loads with its styles and without errors", async ({ page }) 
 
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // The font comes from the theme, so its CSS has loaded.
-  await expect(page.locator("body")).toHaveCSS("font-family", /Geist/);
+  // A browser gives the body a margin, and only the site's CSS removes it.
+  await expect(page.locator("body")).toHaveCSS("margin", "0px");
   expect(errors).toEqual([]);
 });
 
