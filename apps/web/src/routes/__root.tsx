@@ -3,6 +3,7 @@ import { buttonVariants } from "@workspace/ui/components/button";
 import type { ReactNode } from "react";
 
 import { defaultMode } from "@/default-mode";
+import { linkPreview } from "@/template";
 
 import styles from "@workspace/ui/globals.css?url";
 
@@ -14,6 +15,7 @@ export const Route = createRootRoute({
       { name: "color-scheme", content: defaultMode },
       { title: "Frontend groundwork" },
       { name: "description", content: "A frontend template, ready to deploy." },
+      ...linkPreview,
     ],
     links: [
       { rel: "stylesheet", href: styles },

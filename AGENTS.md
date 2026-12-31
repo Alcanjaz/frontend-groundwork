@@ -50,6 +50,7 @@ apps/web/                the site
   src/routes/            pages; the file name is the address
   src/features/bands/    the example: a page with filters in the URL and data from the server
   src/default-mode.ts    dark or light: the mode the site opens in
+  src/template.tsx       what only the template's own site shows, which the setup deletes
   e2e/                   browser tests of the built site
   cloudflare.config.ts   the Worker: name, settings, bindings
   scripts/deploy.ts      deploys to production and to previews
